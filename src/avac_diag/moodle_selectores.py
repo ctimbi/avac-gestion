@@ -44,6 +44,8 @@ SEL_CAJA_ERROR = ".errorbox, #notice.errorbox, .box.errorbox"
 SEL_CAMPO_CURSO_FORMULARIO = 'form input[name="course"]'
 # Checked in the browser during «login»: the session is ready when this is absent.
 SEL_FORMULARIO_LOGIN_JS = "form#login, #login, body#page-login-index"
+# Institutional sign-in button on the login page (Microsoft SSO through auth/oidc).
+SEL_BOTON_SSO = 'a[href*="auth/oidc/"]'
 
 # ---------------------------------------------------------------- course page (course/view.php)
 

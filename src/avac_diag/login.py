@@ -11,13 +11,19 @@ from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
 
 from avac_diag.config import ErrorUsuario, archivo_sesion, carpeta_sesiones, escribir_privado, proteger_carpeta
-from avac_diag.moodle_selectores import FRAGMENTO_LOGIN, RUTA_INICIO_SESION, SEL_FORMULARIO_LOGIN_JS
+from avac_diag.moodle_selectores import (
+    FRAGMENTO_LOGIN,
+    RUTA_INICIO_SESION,
+    SEL_BOTON_SSO,
+    SEL_FORMULARIO_LOGIN_JS,
+)
 from avac_diag.privacy import resumen_error
 
 if TYPE_CHECKING:
     from playwright.sync_api import Page
 
-ESPERA_MAXIMA_S = 300
+ESPERA_MAXIMA_S = 600
+AVISO_CADA_S = 60
 
 _JS_SESION = f"""() => {{
   const ok = !!(window.M && M.cfg && M.cfg.sesskey);
@@ -76,8 +82,22 @@ def borrar_sesiones(instancia: str | None) -> list[Path]:
     return borradas
 
 
+def _abrir_inicio_sesion(pagina: Page, instancia: str) -> None:
+    """Open the login page and, when the instance offers institutional SSO, start it.
+
+    One click less for the teacher, and the window lands directly on the Microsoft
+    sign-in instead of Moodle's own username/password form.
+    """
+    pagina.goto(f"{instancia}/{RUTA_INICIO_SESION}")
+    with contextlib.suppress(Exception):
+        pagina.bring_to_front()
+        boton = pagina.locator(SEL_BOTON_SSO).first
+        if boton.count():
+            boton.click()
+
+
 def iniciar_sesion(instancia: str, espera_s: int = ESPERA_MAXIMA_S) -> Path:
-    """Open a visible browser at <instance>/login/index.php and save the storageState."""
+    """Open a visible browser, start the sign-in and save the storageState once signed in."""
     from playwright.sync_api import Error as PlaywrightError
     from playwright.sync_api import sync_playwright
 
@@ -85,8 +105,11 @@ def iniciar_sesion(instancia: str, espera_s: int = ESPERA_MAXIMA_S) -> Path:
     destino.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     proteger_carpeta(destino.parent)
 
-    print(f"Se abrirá un navegador. Inicie sesión en {instancia} con su cuenta institucional.", file=sys.stderr)
-    print(f"Tiene hasta {espera_s // 60} minutos. No cierre la ventana hasta que se lo indiquemos.", file=sys.stderr)
+    minutos = espera_s // 60
+    print("Se abrirá una ventana nueva del navegador «Google Chrome for Testing».", file=sys.stderr)
+    print(f"Inicie sesión en esa ventana con su cuenta institucional ({instancia}). "
+          "No use su navegador habitual: la herramienta solo ve esa ventana.", file=sys.stderr)
+    print(f"Tiene hasta {minutos} minutos. No cierre la ventana hasta que se lo indiquemos.", file=sys.stderr)
     with sync_playwright() as pw:
         try:
             navegador = pw.chromium.launch(headless=False)
@@ -97,18 +120,24 @@ def iniciar_sesion(instancia: str, espera_s: int = ESPERA_MAXIMA_S) -> Path:
             ) from exc
         try:
             contexto = navegador.new_context()
-            pagina = contexto.new_page()
-            pagina.goto(f"{instancia}/{RUTA_INICIO_SESION}")
-            limite = time.monotonic() + espera_s
-            while time.monotonic() < limite:
+            _abrir_inicio_sesion(contexto.new_page(), instancia)
+            inicio = time.monotonic()
+            proximo_aviso = inicio + AVISO_CADA_S
+            while time.monotonic() - inicio < espera_s:
                 if not navegador.is_connected():
                     raise ErrorUsuario("Se cerró el navegador antes de terminar el inicio de sesión.")
                 if any(_sesion_lista(p, instancia) for p in contexto.pages):
                     guardar_sesion(destino, contexto.storage_state(), instancia)
                     print("Sesión iniciada. Ya puede cerrar el navegador.", file=sys.stderr)
                     return destino
+                if time.monotonic() >= proximo_aviso:
+                    quedan = max(1, round((espera_s - (time.monotonic() - inicio)) / 60))
+                    print(f"Esperando el inicio de sesión en la ventana «Google Chrome for Testing»… "
+                          f"(quedan unos {quedan} min)", file=sys.stderr)
+                    proximo_aviso += AVISO_CADA_S
                 time.sleep(2)
-            raise ErrorUsuario("Se agotó el tiempo de espera (5 minutos) sin completar el inicio de sesión.")
+            raise ErrorUsuario(f"Se agotó el tiempo de espera ({minutos} minutos) sin completar el inicio de sesión. "
+                               f"Vuelva a ejecutar: avac-diag login {instancia}")
         except PlaywrightError as exc:
             raise ErrorUsuario(f"El navegador se cerró o falló: {resumen_error(exc)}") from exc
         finally:

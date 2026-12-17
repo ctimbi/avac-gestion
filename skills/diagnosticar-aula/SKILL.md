@@ -48,7 +48,16 @@ La instancia es la parte de la URL antes de `/course/`, por ejemplo `https://ava
 avac-diag login <instancia>
 ```
 
-Diga al docente: «Se abrió una ventana del navegador. Inicie sesión con su cuenta institucional; la herramienta continúa sola cuando termine.» Si `avac-diag verificar` ya muestra una sesión vigente para esa instancia, omita este paso.
+El comando abre una ventana nueva, «Google Chrome for Testing», ya en el inicio de sesión de Microsoft, y espera hasta 10 minutos. Diga al docente: «Se abrió una ventana nueva del navegador (Google Chrome for Testing). Inicie sesión ahí con su cuenta institucional; no use su navegador habitual. La herramienta continúa sola cuando termine.»
+
+Mientras espera:
+
+- El comando sigue en ejecución y escribe «Esperando el inicio de sesión…» cada minuto. Espere a que termine con «Sesión iniciada»; no lo dé por fallido antes.
+- No le dé al docente enlaces del AVAC para abrir: se abrirían en su navegador habitual, que la herramienta no ve.
+- Si el docente no encuentra la ventana, dígale que está detrás de las otras (en Mac, en el Dock, con el ícono de Chrome en color; en Windows, en la barra de tareas).
+- Si termina con «Se agotó el tiempo de espera» o el docente cerró la ventana, vuelva a ejecutar el mismo comando.
+
+Si `avac-diag verificar` ya muestra una sesión vigente para esa instancia, omita este paso.
 
 ### 4. Leer el aula y los resultados de aprendizaje
 
