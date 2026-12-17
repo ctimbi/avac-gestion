@@ -1,6 +1,6 @@
 ---
 name: recomendar-mejoras
-description: A partir del diagnóstico de un aula del AVAC (diagnostico.json de la skill diagnosticar-aula), propone mejoras priorizadas según lo aprendido en el curso «Uso avanzado del AVAC con IA para la gestión académica», con dónde hacerlas en el AVAC y textos listos para pegar. También compara un diagnóstico inicial con uno final. Usar cuando el docente pida recomendaciones, mejoras, cambios o un plan de trabajo para su aula, o comparar dos diagnósticos.
+description: A partir del diagnóstico de un aula del AVAC (diagnostico.json de la skill diagnosticar-aula), propone mejoras priorizadas, con dónde hacerlas en el AVAC y textos listos para pegar. También compara un diagnóstico inicial con uno final. Usar cuando el docente pida recomendaciones, mejoras, cambios o un plan de trabajo para su aula, o comparar dos diagnósticos.
 ---
 
 # Recomendar mejoras para el aula
@@ -16,7 +16,7 @@ Convierte el diagnóstico en un plan de cambios que el docente aplica en su aula
 - **Solo `avac-diag`.** Ejecute únicamente subcomandos de `avac-diag` y lea o escriba los archivos del informe en la carpeta de trabajo. Nunca lea ni muestre `~/.avac-gestion` ni archivos de sesión.
 - **No invente logros ni resultados de aprendizaje.** Los logros se copian de los RA del programa (`alineamiento.ra`). Si no hay RA, pídalos o deje un marcador `[copie aquí el logro del programa]`.
 - **Cada recomendación sale de un criterio del diagnóstico.** Nada de consejos genéricos.
-- Español neutro, de «usted», con los nombres exactos de los menús del AVAC. Respete las reglas de redacción del curso:
+- Español neutro, de «usted», con los nombres exactos de los menús del AVAC. Respete las reglas de redacción (`reglas_redaccion` de `evaluacion.json`):
   - «un estudiante», no «su estudiante»;
   - «calificación», no «nota»;
   - sin fechas fijas en textos reutilizables;
@@ -53,14 +53,14 @@ Use este formato:
 - **Dónde en el AVAC:** <ruta de menús, a partir del campo «donde» del criterio>
 - **Qué hacer:** <pasos breves, 2 a 5>
 - **Texto sugerido:** <solo cuando el cambio es de contenido: logro, «Para qué: … Tiempo estimado: … min», consigna, retroalimentación global, criterio de rúbrica>
-- **Lo aprendió en:** <nombre de la sesión> · Guía paso a paso y Videos de apoyo de esa sesión. Si el criterio es propio (`origen: "propio"`), escriba «Criterio propio del docente».
+- **Lineamiento:** <área del criterio (`area_nombre`), por ejemplo «Tareas, rúbricas y retroalimentación»>. Si el criterio es propio (`origen: "propio"`), escriba «Criterio propio del docente».
 - **Tiempo estimado:** <minutos>
 ```
 
 Indicaciones para el texto sugerido:
 
 - Parta del texto actual del aula (`aula.json`) y mejórelo; no lo reescriba desde cero si es bueno.
-- Para consignas, incluya lo que pide el curso: para qué y tiempo, qué entregar con formato y extensión, criterios de calificación, algo propio del estudiante y el uso de IA permitido con su declaración.
+- Para consignas, incluya lo que piden los criterios: para qué y tiempo, qué entregar con formato y extensión, criterios de calificación, algo propio del estudiante y el uso de IA permitido con su declaración.
 - Para rúbricas, proponga 3 a 5 criterios con 4 niveles que describan algo observable en el trabajo, uno de ellos sobre el aporte propio.
 - Marque con corchetes lo que el docente debe completar: `[número de páginas]`.
 
@@ -81,7 +81,7 @@ Si el docente entrega dos carpetas o dos `diagnostico.json`, escriba `comparacio
 - Los conteos de antes y después: cumple, parcial, no cumple y no verificable, separando esenciales de recomendados. Un criterio que pasa de `no_verificable` a otro estado no es una mejora ni un retroceso del aula: indíquelo como «ahora sí se pudo verificar».
 - Lo que sigue pendiente.
 - Si los dos diagnósticos no usaron los mismos criterios propios o desactivados, dígalo: esos criterios no se comparan.
-- Para el proyecto final del curso, un párrafo breve en primera persona que el docente revisa y edita: qué cambió en su aula y por qué. Márquelo como borrador.
+- Un párrafo breve en primera persona, que el docente revisa y edita, con qué cambió en su aula y por qué (útil para un informe o una evaluación docente). Márquelo como borrador.
 
 ### 5. Cerrar
 

@@ -176,7 +176,7 @@ class ResultadoEvaluacion:
             desactivados = self.evaluacion.get("desactivados") or []
             ids = f" ({', '.join(str(d['id']) for d in desactivados)})" if desactivados else ""
             lineas.append(f"Criterios propios del docente: {propios['cantidad']} (de {self.mis_ruta}). "
-                          f"Criterios del curso desactivados: {len(desactivados)}{ids}.")
+                          f"Criterios base desactivados: {len(desactivados)}{ids}.")
         if self.evaluacion.get("avisos"):
             lineas.append(f"Avisos: {len(self.evaluacion['avisos'])}. Véalos en «avisos» de evaluacion.json.")
         lineas.append(f"Archivo: {self.destino}")
@@ -223,7 +223,7 @@ class Plantilla:
         return [
             f"Plantilla escrita en {self.destino}",
             "Ábrala con un editor de texto: escriba sus criterios siguiendo el ejemplo y, "
-            "si quiere, anote en «No usar» los criterios del curso que no aplican a su aula.",
+            "si quiere, anote en «No usar» los criterios base que no aplican a su aula.",
             uso,
         ]
 

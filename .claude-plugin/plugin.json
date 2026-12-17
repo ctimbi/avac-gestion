@@ -1,6 +1,6 @@
 {
   "name": "avac-gestion",
-  "description": "Diagnóstico del aula del AVAC (Moodle) con los criterios del curso «Uso avanzado del AVAC con IA para la gestión académica» y recomendaciones de mejora. Sin datos personales de estudiantes.",
+  "description": "Diagnóstico del diseño de un aula del AVAC (Moodle de la UPS) y recomendaciones de mejora: diseño del aula, interacción, tareas y rúbricas, cuestionarios y libro de calificaciones. Solo lectura y sin datos personales de estudiantes.",
   "version": "0.1.0",
   "author": { "name": "UPS Posgrados" },
   "license": "MIT",

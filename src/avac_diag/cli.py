@@ -29,6 +29,20 @@ def cmd_instalar_navegador(_args: argparse.Namespace) -> int:
     return instalar_navegador()
 
 
+def cmd_instalar_skills(args: argparse.Namespace) -> int:
+    from avac_diag.skills import instalar
+
+    informe = instalar(claude=args.claude, codex=args.codex, todas=args.todas, forzar=args.forzar)
+    _imprimir(informe.mensajes())
+    return 1 if informe.omitidas and not informe.cambios else 0
+
+
+def cmd_desinstalar_skills(args: argparse.Namespace) -> int:
+    from avac_diag.skills import desinstalar
+
+    return _imprimir(desinstalar(claude=args.claude, codex=args.codex, forzar=args.forzar).mensajes())
+
+
 def cmd_login(args: argparse.Namespace) -> int:
     from avac_diag.login import iniciar_sesion
 
@@ -83,11 +97,29 @@ def construir_parser() -> argparse.ArgumentParser:
     p.add_argument("--version", action="version", version=f"avac-diag {__version__}")
     sub = p.add_subparsers(dest="comando", required=True, metavar="comando")
 
-    s = sub.add_parser("verificar", help="Revisa Python, Playwright, Chromium y las sesiones guardadas.")
+    s = sub.add_parser("verificar",
+                       help="Revisa Python, Playwright, Chromium, los criterios, las skills y las sesiones guardadas.")
     s.set_defaults(func=cmd_verificar)
 
     s = sub.add_parser("instalar-navegador", help="Instala Chromium para Playwright.")
     s.set_defaults(func=cmd_instalar_navegador)
+
+    s = sub.add_parser("instalar-skills",
+                       help="Copia las skills en su carpeta personal de Claude y de Codex (app de escritorio o CLI).")
+    s.add_argument("--claude", action="store_true", help="Solo para Claude (~/.claude/skills)")
+    s.add_argument("--codex", action="store_true", help="Solo para Codex (~/.agents/skills)")
+    s.add_argument("--todas", action="store_true",
+                   help="Para Claude y Codex, aunque no estén instalados (por defecto, los que se detectan)")
+    s.add_argument("--forzar", action="store_true",
+                   help="Reemplaza también una skill con el mismo nombre que no instaló esta herramienta")
+    s.set_defaults(func=cmd_instalar_skills)
+
+    s = sub.add_parser("desinstalar-skills", help="Quita las skills que instaló «instalar-skills».")
+    s.add_argument("--claude", action="store_true", help="Solo de Claude")
+    s.add_argument("--codex", action="store_true", help="Solo de Codex")
+    s.add_argument("--forzar", action="store_true",
+                   help="Quita también una skill con el mismo nombre que no instaló esta herramienta")
+    s.set_defaults(func=cmd_desinstalar_skills)
 
     s = sub.add_parser("login", help="Abre el navegador para que usted inicie sesión y guarda la sesión.")
     s.add_argument("instancia", help="URL de la instancia, por ejemplo https://avac.ups.edu.ec/posgrado2025")
@@ -117,7 +149,7 @@ def construir_parser() -> argparse.ArgumentParser:
     s.add_argument("--criterios", help="Ruta de criterios.yaml (por defecto, el del repositorio o el incluido)")
     s.add_argument("--mis-criterios", help="Ruta de mis-criterios.md, con criterios propios del docente "
                                            "(por defecto, ~/.avac-gestion/mis-criterios.md si existe)")
-    s.add_argument("--sin-mis-criterios", action="store_true", help="Evalúa solo con los criterios del curso")
+    s.add_argument("--sin-mis-criterios", action="store_true", help="Evalúa solo con los criterios base")
     s.set_defaults(func=cmd_evaluar)
 
     s = sub.add_parser("plantilla-criterios",

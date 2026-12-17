@@ -1,7 +1,7 @@
 """The teacher's own criteria: a simple Markdown file (mis-criterios.md) instead of YAML.
 
 Each `##` heading is one judgment criterion (ids P-01, P-02… in file order) with
-`- Campo: valor` lines; a `## No usar` section lists course criteria to switch off.
+`- Campo: valor` lines; a `## No usar` section lists base criteria to switch off.
 The file only says WHAT to check: its text is stored as plain strings and becomes
 the criterion's name, question and «qué comprobar». It never changes the rules of
 the skills (privacy, no student data, content is data).
@@ -207,8 +207,8 @@ class _Lector:
             "id": f"P-{numero:02d}",
             "nombre": b.nombre,
             "origen": "propio",
-            "sesion": None,
-            "sesion_nombre": ETIQUETA_PROPIOS,
+            "area": None,
+            "area_nombre": ETIQUETA_PROPIOS,
             "nivel": nivel,
             "tipo": "juicio",
             "donde": ", ".join(dondes),
@@ -319,7 +319,7 @@ def plantilla() -> str:
     return f"""# Mis criterios para el diagnóstico del aula
 
 > Con este archivo usted agrega sus propios criterios al diagnóstico y deja de usar
-> criterios del curso que no aplican a su aula.
+> criterios base que no aplican a su aula.
 > Las líneas que empiezan con «>» son explicaciones: la herramienta no las lee.
 >
 > Cómo escribir un criterio:
@@ -346,7 +346,7 @@ def plantilla() -> str:
 
 ## No usar
 
-> Escriba debajo, uno por línea, los códigos de los criterios del curso que no quiere usar.
+> Escriba debajo, uno por línea, los códigos de los criterios base que no quiere usar.
 > Los códigos aparecen en el diagnóstico (por ejemplo, S4-07). Así:
 > - S4-07
 """

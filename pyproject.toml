@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 name = "avac-diag"
 # Single source: __version__ in src/avac_diag/__init__.py (tests/test_version.py checks the manifests).
 dynamic = ["version"]
-description = "Diagnóstico de aulas del AVAC (Moodle 4.5, UPS) con los criterios del curso de uso avanzado con IA."
+description = "Diagnóstico de solo lectura del diseño de aulas del AVAC (Moodle 4.5, UPS) y criterios para mejorarlas."
 readme = "docs/CLI.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

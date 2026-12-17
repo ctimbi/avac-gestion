@@ -59,8 +59,8 @@ def test_ejemplo_completo(aula, criterios_ejemplo):
     for x in ev["resultados"]:
         assert x["estado"] in ESTADOS
         assert isinstance(x["evidencia"], list)
-        assert {"donde", "que_comprobar", "sesion_nombre"} <= set(x)
-    assert r["E-01"]["sesion_nombre"] == "Sesión 1 · Diseñar el aula"
+        assert {"donde", "que_comprobar", "area_nombre"} <= set(x)
+    assert r["E-01"]["area_nombre"] == "Diseño del aula"
     assert ev["avisos"] == []
 
 
@@ -111,7 +111,7 @@ def test_criterios_reales(aula):
     assert len(ev["resultados"]) == len(auto)
     assert len(ev["pendientes_juicio"]) == len(juicio)
     for x in ev["resultados"] + ev["pendientes_juicio"]:
-        assert x["sesion_nombre"], x["id"]
+        assert x["area_nombre"], x["id"]
         assert x["donde"] and x["que_comprobar"]
     assert ev["reglas_redaccion"] == crit["reglas_redaccion"]
     assert ev["alineamiento"]["referencia"] == crit["alineamiento"]["referencia"]
@@ -155,3 +155,12 @@ def test_resumen_cuenta_no_verificables():
     assert ev["resultados"][0]["evidencia"] == ["No se pudo leer la configuración del libro de calificaciones"]
     assert ev["resumen"]["no_verificable"] == 2 and ev["resumen"]["no_aplica"] == 0
     assert ev["resumen"]["esenciales_pendientes"] == []
+
+
+def test_clave_sesiones_antigua_se_acepta_como_areas(aula):
+    crit = {"sesiones": {1: "Diseño del aula"},
+            "criterios": [{"id": "X-01", "nombre": "Finalización", "sesion": 1, "nivel": "esencial",
+                           "tipo": "automatico", "verificacion": {"primitiva": "curso_finalizacion_habilitada"}}]}
+    r = evaluar(aula, crit)["resultados"][0]
+    assert r["area"] == 1 and r["area_nombre"] == "Diseño del aula" and r["origen"] == "base"
+    assert "sesion" not in r and "sesion_nombre" not in r

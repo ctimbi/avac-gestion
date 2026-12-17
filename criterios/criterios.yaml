@@ -1,17 +1,17 @@
-# Criterios del curso «Uso avanzado del AVAC con IA para la gestión académica».
-# Fuente: sesiones 1 a 5 del curso (diapositivas, Guía paso a paso y consignas de las actividades).
+# Criterios base del diagnóstico del aula del AVAC. Fundamento: docs/DISENO.md («Fundamento»).
+# Cada criterio pertenece a un área temática (clave «area», nombres en «areas»).
 # tipo: automatico → lo evalúa «avac-diag evaluar»; juicio → lo evalúa la IA con la evidencia de «extracto».
 # nivel: esencial | recomendado.
 # Tipos de módulo de Moodle: recursos = resource, url, page, folder, book; actividades = assign, forum, quiz, workshop, lesson, h5pactivity.
 
 version: 1
 
-sesiones:
-  1: "Sesión 1 · Diseñar el aula"
-  2: "Sesión 2 · Interacción y colaboración"
-  3: "Sesión 3 · Tareas, rúbricas y retroalimentación"
-  4: "Sesión 4 · Cuestionarios, banco de preguntas y Lección"
-  5: "Sesión 5 · Libro de calificaciones y seguimiento"
+areas:
+  1: "Diseño del aula"
+  2: "Interacción y colaboración"
+  3: "Tareas, rúbricas y retroalimentación"
+  4: "Cuestionarios, banco de preguntas y lección"
+  5: "Libro de calificaciones y seguimiento"
 
 reglas_redaccion:
   - "«Un estudiante», nunca «su estudiante»."
@@ -28,14 +28,14 @@ alineamiento:
     analizar → caso con rúbrica; aplicar → informe; argumentar → ensayo; crear → proyecto con guía de evaluación;
     reflexionar → diario con guía. Los logros de la unidad se copian del programa, no se inventan.
   salida: "Tabla «resultado de aprendizaje → actividades que lo evalúan → peso en el libro» y lista de problemas: RA sin actividad, actividades sin RA, pesos distintos del plan."
-  referencia: "Sesión 1 (plan del aula) y Sesión 5 (análisis del aula)"
+  referencia: "Áreas «Diseño del aula» (plan del aula) y «Libro de calificaciones y seguimiento» (revisión del aula)"
 
 criterios:
 
-# ---------------------------------------------------------------- Sesión 1
+# ---------------------------------------------------------------- Área 1 · Diseño del aula
 - id: S1-01
   nombre: Seguimiento de finalización habilitado
-  sesion: 1
+  area: 1
   nivel: esencial
   tipo: automatico
   donde: "Configuración del curso › Finalización"
@@ -44,7 +44,7 @@ criterios:
 
 - id: S1-02
   nombre: Condiciones de finalización visibles y secciones ocultas invisibles
-  sesion: 1
+  area: 1
   nivel: recomendado
   tipo: juicio
   donde: "Configuración del curso"
@@ -54,7 +54,7 @@ criterios:
 
 - id: S1-03
   nombre: Formato y fechas del curso
-  sesion: 1
+  area: 1
   nivel: recomendado
   tipo: juicio
   donde: "Configuración del curso"
@@ -64,7 +64,7 @@ criterios:
 
 - id: S1-04
   nombre: Presentación del docente y bienvenida
-  sesion: 1
+  area: 1
   nivel: esencial
   tipo: juicio
   donde: "Sección General"
@@ -74,7 +74,7 @@ criterios:
 
 - id: S1-05
   nombre: Guía del curso
-  sesion: 1
+  area: 1
   nivel: esencial
   tipo: juicio
   donde: "Sección General › Página"
@@ -84,7 +84,7 @@ criterios:
 
 - id: S1-06
   nombre: Foro de presentación
-  sesion: 1
+  area: 1
   nivel: recomendado
   tipo: juicio
   donde: "Sección General › Foro"
@@ -94,7 +94,7 @@ criterios:
 
 - id: S1-07
   nombre: Canales de comunicación
-  sesion: 1
+  area: 1
   nivel: esencial
   tipo: juicio
   donde: "Sección General › Avisos y foro de consultas"
@@ -104,7 +104,7 @@ criterios:
 
 - id: S1-08
   nombre: Calendario de sesiones y enlace a la clase
-  sesion: 1
+  area: 1
   nivel: recomendado
   tipo: juicio
   donde: "Sección General"
@@ -114,7 +114,7 @@ criterios:
 
 - id: S1-09
   nombre: Recuadro de cada unidad
-  sesion: 1
+  area: 1
   nivel: esencial
   tipo: automatico
   donde: "Resumen de cada sección de unidad"
@@ -123,7 +123,7 @@ criterios:
 
 - id: S1-10
   nombre: Logros observables y tomados del programa
-  sesion: 1
+  area: 1
   nivel: esencial
   tipo: juicio
   donde: "Resumen de cada sección de unidad"
@@ -133,7 +133,7 @@ criterios:
 
 - id: S1-11
   nombre: Recursos y actividades separados
-  sesion: 1
+  area: 1
   nivel: esencial
   tipo: juicio
   donde: "Cada sección de unidad"
@@ -143,7 +143,7 @@ criterios:
 
 - id: S1-12
   nombre: «Para qué» y tiempo estimado en cada elemento
-  sesion: 1
+  area: 1
   nivel: esencial
   tipo: automatico
   donde: "Descripción de cada recurso y actividad (con «Muestra la descripción en la página del curso»)"
@@ -152,7 +152,7 @@ criterios:
 
 - id: S1-13
   nombre: Al menos una actividad por unidad
-  sesion: 1
+  area: 1
   nivel: esencial
   tipo: juicio
   donde: "Página del curso"
@@ -162,7 +162,7 @@ criterios:
 
 - id: S1-14
   nombre: Finalización en cada recurso y actividad
-  sesion: 1
+  area: 1
   nivel: esencial
   tipo: automatico
   donde: "Ajustes de cada elemento › Condiciones de finalización"
@@ -171,7 +171,7 @@ criterios:
 
 - id: S1-15
   nombre: Ruta encadenada con restricciones
-  sesion: 1
+  area: 1
   nivel: esencial
   tipo: automatico
   donde: "Ajustes de cada actividad › Restricciones de acceso"
@@ -180,7 +180,7 @@ criterios:
 
 - id: S1-16
   nombre: Unidad siguiente restringida
-  sesion: 1
+  area: 1
   nivel: esencial
   tipo: juicio
   donde: "Ajustes de la sección › Restricciones de acceso"
@@ -190,7 +190,7 @@ criterios:
 
 - id: S1-17
   nombre: Plan de evaluación completo
-  sesion: 1
+  area: 1
   nivel: esencial
   tipo: juicio
   donde: "Guía del curso"
@@ -200,7 +200,7 @@ criterios:
 
 - id: S1-18
   nombre: Accesibilidad del contenido
-  sesion: 1
+  area: 1
   nivel: esencial
   tipo: juicio
   donde: "HTML de resúmenes, descripciones y páginas"
@@ -210,7 +210,7 @@ criterios:
 
 - id: S1-19
   nombre: Archivos y enlaces bien presentados
-  sesion: 1
+  area: 1
   nivel: recomendado
   tipo: juicio
   donde: "Ajustes de Archivo y URL › Apariencia"
@@ -218,10 +218,10 @@ criterios:
   pregunta: "¿Los Archivos tienen nombre con tipo y tema y se muestran incrustados, y las URL se abren en ventana emergente?"
   extracto: ["modulos[resource,url,folder].nombre", "modulos[resource,url,folder].ajustes"]
 
-# ---------------------------------------------------------------- Sesión 2
+# ---------------------------------------------------------------- Área 2 · Interacción y colaboración
 - id: S2-01
   nombre: Consigna completa en foros y Taller
-  sesion: 2
+  area: 2
   nivel: esencial
   tipo: juicio
   donde: "Descripción del foro o Taller"
@@ -231,7 +231,7 @@ criterios:
 
 - id: S2-02
   nombre: Tipo de foro según el propósito
-  sesion: 2
+  area: 2
   nivel: esencial
   tipo: juicio
   donde: "Ajustes del foro › Tipo de foro"
@@ -241,7 +241,7 @@ criterios:
 
 - id: S2-03
   nombre: Foro calificado con rúbrica
-  sesion: 2
+  area: 2
   nivel: esencial
   tipo: automatico
   donde: "Ajustes del foro › Calificación del foro completo"
@@ -250,7 +250,7 @@ criterios:
 
 - id: S2-04
   nombre: Plazos y sin doble calificación en el foro
-  sesion: 2
+  area: 2
   nivel: esencial
   tipo: juicio
   donde: "Ajustes del foro › Disponibilidad y Calificaciones"
@@ -260,7 +260,7 @@ criterios:
 
 - id: S2-05
   nombre: Finalización del foro por participación
-  sesion: 2
+  area: 2
   nivel: esencial
   tipo: juicio
   donde: "Ajustes del foro › Condiciones de finalización"
@@ -270,7 +270,7 @@ criterios:
 
 - id: S2-06
   nombre: Suscripción adecuada
-  sesion: 2
+  area: 2
   nivel: recomendado
   tipo: juicio
   donde: "Ajustes del foro › Suscripción"
@@ -280,7 +280,7 @@ criterios:
 
 - id: S2-07
   nombre: Aporte propio y política de IA en la consigna
-  sesion: 2
+  area: 2
   nivel: esencial
   tipo: juicio
   donde: "Descripción de foros, Taller y Tareas"
@@ -290,7 +290,7 @@ criterios:
 
 - id: S2-08
   nombre: Taller entre pares
-  sesion: 2
+  area: 2
   nivel: recomendado
   tipo: automatico
   donde: "Página del curso"
@@ -299,7 +299,7 @@ criterios:
 
 - id: S2-09
   nombre: Configuración del Taller
-  sesion: 2
+  area: 2
   nivel: recomendado
   tipo: juicio
   donde: "Ajustes del Taller"
@@ -309,7 +309,7 @@ criterios:
 
 - id: S2-10
   nombre: Modo de grupo coherente
-  sesion: 2
+  area: 2
   nivel: recomendado
   tipo: juicio
   donde: "Ajustes comunes del módulo"
@@ -317,10 +317,10 @@ criterios:
   pregunta: "¿Las actividades cuya consigna es grupal tienen modo de grupo?"
   extracto: ["modulos[assign,forum,workshop].nombre", "modulos[assign,forum,workshop].modo_grupo", "modulos[assign,forum,workshop].descripcion_texto"]
 
-# ---------------------------------------------------------------- Sesión 3
+# ---------------------------------------------------------------- Área 3 · Tareas, rúbricas y retroalimentación
 - id: S3-01
   nombre: Consigna completa de la tarea
-  sesion: 3
+  area: 3
   nivel: esencial
   tipo: juicio
   donde: "Tarea › Descripción"
@@ -330,7 +330,7 @@ criterios:
 
 - id: S3-02
   nombre: Entrega con formato y fechas
-  sesion: 3
+  area: 3
   nivel: esencial
   tipo: juicio
   donde: "Tarea › Tipos de entrega y Disponibilidad"
@@ -340,7 +340,7 @@ criterios:
 
 - id: S3-03
   nombre: Tarea con método avanzado
-  sesion: 3
+  area: 3
   nivel: esencial
   tipo: automatico
   donde: "Tarea › Calificación › Método de calificación"
@@ -349,7 +349,7 @@ criterios:
 
 - id: S3-04
   nombre: Calidad de la rúbrica
-  sesion: 3
+  area: 3
   nivel: esencial
   tipo: juicio
   donde: "Calificación avanzada"
@@ -359,7 +359,7 @@ criterios:
 
 - id: S3-05
   nombre: Retroalimentación habilitada
-  sesion: 3
+  area: 3
   nivel: esencial
   tipo: juicio
   donde: "Tarea › Tipos de retroalimentación"
@@ -369,7 +369,7 @@ criterios:
 
 - id: S3-06
   nombre: Entrega por grupo y flujo de calificación
-  sesion: 3
+  area: 3
   nivel: recomendado
   tipo: juicio
   donde: "Tarea › Configuración de entrega por grupo y Calificación"
@@ -377,10 +377,10 @@ criterios:
   pregunta: "¿Las tareas de equipo usan entrega por grupo y, cuando corresponde, el flujo de trabajo de calificaciones?"
   extracto: ["modulos[assign].nombre", "modulos[assign].ajustes", "modulos[assign].descripcion_texto"]
 
-# ---------------------------------------------------------------- Sesión 4
+# ---------------------------------------------------------------- Área 4 · Cuestionarios, banco de preguntas y lección
 - id: S4-01
   nombre: Banco organizado por categorías
-  sesion: 4
+  area: 4
   nivel: esencial
   tipo: automatico
   donde: "Banco de preguntas › Categorías"
@@ -389,7 +389,7 @@ criterios:
 
 - id: S4-02
   nombre: Variedad y cantidad de preguntas
-  sesion: 4
+  area: 4
   nivel: esencial
   tipo: juicio
   donde: "Banco de preguntas"
@@ -399,7 +399,7 @@ criterios:
 
 - id: S4-03
   nombre: Cuestionario con retroalimentación global
-  sesion: 4
+  area: 4
   nivel: esencial
   tipo: automatico
   donde: "Cuestionario › Retroalimentación global"
@@ -408,7 +408,7 @@ criterios:
 
 - id: S4-04
   nombre: Preguntas aleatorias
-  sesion: 4
+  area: 4
   nivel: esencial
   tipo: juicio
   donde: "Cuestionario › Preguntas"
@@ -418,7 +418,7 @@ criterios:
 
 - id: S4-05
   nombre: Ajustes según el uso del cuestionario
-  sesion: 4
+  area: 4
   nivel: esencial
   tipo: juicio
   donde: "Ajustes del cuestionario"
@@ -428,7 +428,7 @@ criterios:
 
 - id: S4-06
   nombre: Seguridad de la evaluación
-  sesion: 4
+  area: 4
   nivel: recomendado
   tipo: juicio
   donde: "Cuestionario › Restricciones extra"
@@ -438,7 +438,7 @@ criterios:
 
 - id: S4-07
   nombre: Lección ramificada
-  sesion: 4
+  area: 4
   nivel: recomendado
   tipo: juicio
   donde: "Lección › Editar"
@@ -448,7 +448,7 @@ criterios:
 
 - id: S4-08
   nombre: Retroalimentación por pregunta
-  sesion: 4
+  area: 4
   nivel: esencial
   tipo: juicio
   donde: "Formulario de cada pregunta"
@@ -456,10 +456,10 @@ criterios:
   pregunta: "La herramienta no abre cada pregunta. Si el extracto no lo permite verificar, responda no_verificable e indique al docente cómo revisarlo en el banco."
   extracto: [banco, "modulos[quiz].cuestionario"]
 
-# ---------------------------------------------------------------- Sesión 5
+# ---------------------------------------------------------------- Área 5 · Libro de calificaciones y seguimiento
 - id: S5-01
   nombre: Libro con una categoría por componente
-  sesion: 5
+  area: 5
   nivel: esencial
   tipo: automatico
   donde: "Calificaciones › Configuración Calificaciones"
@@ -468,7 +468,7 @@ criterios:
 
 - id: S5-02
   nombre: Libro alineado con el plan de evaluación
-  sesion: 5
+  area: 5
   nivel: esencial
   tipo: juicio
   donde: "Calificaciones › Configuración Calificaciones"
@@ -478,7 +478,7 @@ criterios:
 
 - id: S5-03
   nombre: Cada actividad calificable en su categoría
-  sesion: 5
+  area: 5
   nivel: esencial
   tipo: juicio
   donde: "Ajustes de cada actividad › Calificación › Categoría"
@@ -488,7 +488,7 @@ criterios:
 
 - id: S5-04
   nombre: Recursos que nadie abre
-  sesion: 5
+  area: 5
   nivel: recomendado
   tipo: juicio
   donde: "Informes › Actividad del curso (cifras agregadas, sin nombres)"

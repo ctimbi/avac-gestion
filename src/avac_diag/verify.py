@@ -65,6 +65,18 @@ def _verificar_mis_criterios() -> bool:
     return True
 
 
+def _listar_skills() -> None:
+    """Informative only: the skills may also come from a plugin, which is not visible here."""
+    from avac_diag.skills import SKILLS, instaladas
+
+    completas = [a for a, presentes in instaladas() if len(presentes) == len(SKILLS)]
+    for agente in completas:
+        print(f"Skills personales en {agente.carpeta(Path.home())}: {', '.join(SKILLS)}")
+    if not completas:
+        print("No hay skills personales instaladas (si usa el plugin, no hacen falta). "
+              "Para instalarlas en Claude o Codex: avac-diag instalar-skills")
+
+
 def _listar_sesiones() -> None:
     env = os.environ.get("AVAC_DIAG_SESION")
     if env:
@@ -88,6 +100,7 @@ def verificar() -> int:
     ok = _verificar_playwright() and ok
     ok = _verificar_criterios() and ok
     ok = _verificar_mis_criterios() and ok
+    _listar_skills()
     _listar_sesiones()
     print("Todo listo." if ok else "Hay elementos pendientes.")
     return 0 if ok else 1

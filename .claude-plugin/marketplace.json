@@ -8,7 +8,7 @@
     {
       "name": "avac-gestion",
       "source": "./",
-      "description": "Diagnóstico del aula del AVAC y recomendaciones de mejora según el curso de uso avanzado del AVAC."
+      "description": "Diagnóstico del aula del AVAC y recomendaciones de mejora, sin datos de estudiantes."
     }
   ]
 }

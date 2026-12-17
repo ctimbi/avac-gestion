@@ -63,20 +63,26 @@ def estado_desde_medicion(med: Medicion, umbral_cumple: float = 1.0, umbral_parc
     return estado_desde_ratio(med.ratio, umbral_cumple, umbral_parcial)
 
 
-def _nombre_sesion(sesiones: dict[Any, Any], numero: Any) -> str | None:
-    if not sesiones or numero is None:
+def _nombre_area(areas: dict[Any, Any], numero: Any) -> str | None:
+    if not areas or numero is None:
         return None
-    return sesiones.get(numero) or sesiones.get(str(numero)) or (
-        sesiones.get(int(numero)) if str(numero).isdigit() else None)
+    return areas.get(numero) or areas.get(str(numero)) or (
+        areas.get(int(numero)) if str(numero).isdigit() else None)
 
 
-def _base(c: Criterio, sesiones: dict[Any, Any]) -> BaseCriterio:
+def _areas(criterios: Criterios) -> dict[Any, Any]:
+    """Thematic area names; «sesiones» is the former name of «areas» and is still accepted."""
+    return criterios.get("areas") or criterios.get("sesiones") or {}
+
+
+def _base(c: Criterio, areas: dict[Any, Any]) -> BaseCriterio:
+    area = c.get("area", c.get("sesion"))
     return {
         "id": c.get("id"),
         "nombre": c.get("nombre"),
-        "origen": c.get("origen") or "curso",
-        "sesion": c.get("sesion"),
-        "sesion_nombre": c.get("sesion_nombre") or _nombre_sesion(sesiones, c.get("sesion")),
+        "origen": c.get("origen") or "base",
+        "area": area,
+        "area_nombre": c.get("area_nombre") or _nombre_area(areas, area),
         "nivel": c.get("nivel"),
         "tipo": c.get("tipo"),
         "donde": c.get("donde"),
@@ -281,7 +287,7 @@ def _desactivar(todos: list[Criterio], mis: MisCriterios | None,
 def evaluar(aula: Aula, criterios: Criterios, ra: dict[str, Any] | None = None,
             mis: MisCriterios | None = None) -> Evaluacion:
     """Apply the criteria; `mis` adds the teacher's own judgment criteria and switches off «No usar» ones."""
-    sesiones = criterios.get("sesiones") or {}
+    areas = _areas(criterios)
     resultados: list[ResultadoCriterio] = []
     pendientes: list[PendienteJuicio] = []
     avisos: list[str] = []
@@ -292,9 +298,9 @@ def evaluar(aula: Aula, criterios: Criterios, ra: dict[str, Any] | None = None,
             continue
         tipo = c.get("tipo")
         if tipo == "automatico":
-            resultados.append(_evaluar_automatico(c, _base(c, sesiones), aula, avisos))
+            resultados.append(_evaluar_automatico(c, _base(c, areas), aula, avisos))
         elif tipo == "juicio":
-            pendientes.append({**_base(c, sesiones), "pregunta": c.get("pregunta"),
+            pendientes.append({**_base(c, areas), "pregunta": c.get("pregunta"),
                                "extracto": construir_extracto(c.get("extracto") or [], aula, ra)})
         else:
             avisos.append(f"{c.get('id')}: tipo desconocido «{tipo}»")

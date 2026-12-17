@@ -1,16 +1,19 @@
 # avac-diag
 
-CLI de solo lectura que lee un aula del AVAC (Moodle 4.5) y la evalúa con los criterios del curso. No incluye calificaciones ni datos personales. Diseño completo: [DISENO.md](DISENO.md).
+CLI de solo lectura que lee un aula del AVAC (Moodle 4.5) y la evalúa con los criterios base de `criterios/criterios.yaml`. No incluye calificaciones ni datos personales. Diseño completo: [DISENO.md](DISENO.md).
 
 ## Instalación
 
-Requiere Python 3.11 o superior. Desde la carpeta del repositorio:
+Requiere Python 3.11 o superior (`uv` lo descarga si falta). Sin clonar el repositorio ni tener git, desde el archivo ZIP de GitHub:
 
 ```bash
-uv tool install .        # o: pipx install .
+uv tool install https://github.com/ctimbi/avac-gestion/archive/refs/heads/main.zip
 avac-diag instalar-navegador   # Chromium, solo para «login»
+avac-diag instalar-skills      # skills personales de Claude y Codex (opcional si usa el plugin)
 avac-diag verificar
 ```
+
+Para actualizar: `uv tool install --reinstall <la misma URL>` (`--reinstall` vuelve a descargar el archivo; `uv tool upgrade` no lo hace para una instalación desde URL) y de nuevo `avac-diag instalar-skills`. Desde la carpeta del repositorio también sirve `uv tool install .` o `pipx install .`. Las instrucciones que sigue la IA para instalar en la app de escritorio están en [INSTALAR.md](../INSTALAR.md).
 
 `uv tool install` no lee `uv.lock`. Para instalar exactamente las versiones probadas, vea «Con las versiones probadas» en el README (`uv export … -o restricciones.txt` y `uv tool install . --constraints restricciones.txt`).
 
@@ -27,20 +30,22 @@ uv run mypy src
 - Las rutas de página, los selectores CSS y las clases de Moodle están en `src/avac_diag/moodle_selectores.py`: si Moodle cambia su marcado, se corrige ahí. La lista permitida de `privacy.py` conserva sus rutas escritas a propósito, y una prueba comprueba que toda página que se lee está en ella.
 - Las formas de `aula.json` y `evaluacion.json` están tipadas en `src/avac_diag/tipos.py`. Lo que hace cada comando está en `src/avac_diag/acciones.py`; `cli.py` solo lee los argumentos, llama a esa función e imprime.
 
-Al construir el paquete, `hatch_build.py` copia `criterios/criterios.yaml` dentro del paquete (`avac_diag/data/`). Así `evaluar` funciona sin el repositorio.
+Al construir el paquete, `hatch_build.py` copia `criterios/criterios.yaml` y las carpetas `skills/diagnosticar-aula/` y `skills/recomendar-mejoras/` dentro del paquete (`avac_diag/data/`). Así `evaluar` e `instalar-skills` funcionan sin el repositorio.
 
 ## Comandos
 
 | Comando | Qué hace |
 |---|---|
 | `avac-diag --version` | Muestra la versión. |
-| `avac-diag verificar` | Revisa Python, Playwright, Chromium, los criterios y las sesiones guardadas. |
+| `avac-diag verificar` | Revisa Python, Playwright, Chromium, los criterios y el `mis-criterios.md` que encuentre; informa las skills personales instaladas y las sesiones guardadas. |
 | `avac-diag instalar-navegador` | Ejecuta `python -m playwright install chromium` con el Python de la herramienta. |
+| `avac-diag instalar-skills [--claude] [--codex] [--todas] [--forzar]` | Copia las skills en la carpeta personal de skills de cada agente (ver «Skills personales»). Sin opciones, para los agentes que detecta; si no detecta ninguno, para todos. |
+| `avac-diag desinstalar-skills [--claude] [--codex] [--forzar]` | Quita las skills que instaló `instalar-skills` (de todos los agentes si no se elige uno). |
 | `avac-diag login <url-instancia>` | Abre Chromium visible en `<instancia>/login/index.php`. Usted inicia sesión (hasta 5 minutos). Guarda en `$AVAC_DIAG_HOME/sesiones/<host>_<ruta>.json` (permisos 600, escritura atómica) solo las cookies y el almacenamiento del host de la instancia; las del proveedor de identidad (Microsoft) no se guardan. Cuando la sesión vence, `leer` se detiene: vuelva a ejecutar `avac-diag login`. |
 | `avac-diag logout [<url-instancia>] [--todas]` | Borra la sesión guardada de esa instancia, o todas con `--todas`. |
 | `avac-diag leer <url-curso> [--salida DIR] [--limite N] [--pausa S] [--sin-plan]` | Lee el aula y escribe `DIR/aula.json` (por defecto `diagnostico-aula-<id>/`). También busca el plan analítico en el aula y lo guarda como `DIR/plan_analitico.<ext>` (`--sin-plan` lo omite). |
 | `avac-diag ra [archivo] [--salida DIR]` | Extrae los resultados de aprendizaje de un `.pdf`, `.docx`, `.txt` o `.md` y escribe `DIR/ra.json`. Sin archivo, usa el plan analítico que `leer` descargó en `DIR`. |
-| `avac-diag evaluar DIR [--criterios RUTA] [--mis-criterios RUTA \| --sin-mis-criterios]` | Aplica los criterios a `DIR/aula.json` (y `DIR/ra.json` si existe) y escribe `DIR/evaluacion.json`. Agrega los criterios propios del docente y quita los de «No usar» (ver «Criterios propios del docente»); `--sin-mis-criterios` usa solo los del curso. |
+| `avac-diag evaluar DIR [--criterios RUTA] [--mis-criterios RUTA \| --sin-mis-criterios]` | Aplica los criterios a `DIR/aula.json` (y `DIR/ra.json` si existe) y escribe `DIR/evaluacion.json`. Agrega los criterios propios del docente y quita los de «No usar» (ver «Criterios propios del docente»); `--sin-mis-criterios` usa solo los criterios base. |
 | `avac-diag plantilla-criterios [RUTA] [--forzar]` | Escribe una plantilla comentada de `mis-criterios.md` (por defecto `$AVAC_DIAG_HOME/mis-criterios.md`, permisos 600). No reemplaza un archivo existente sin `--forzar`. Si `RUTA` es una carpeta, escribe `RUTA/mis-criterios.md`. |
 
 La instancia debe usar `https://`. Puede ser cualquier URL de Moodle, por ejemplo `https://avac.ups.edu.ec/posgrado2025`, `…/courselab` o `…/grado68`. Si se pasa la URL de un curso, se toma la instancia que la contiene.
@@ -53,6 +58,23 @@ Variables de entorno:
 - `AVAC_DIAG_MIS_CRITERIOS`: ruta del `mis-criterios.md` del docente.
 
 Códigos de salida: `0` correcto, `1` verificación con pendientes o error inesperado (se muestra solo el tipo y la primera línea, sin traza ni cookies), `2` error explicado al usuario (por ejemplo, sesión vencida o un curso sin acceso de edición).
+
+## Skills personales
+
+`instalar-skills` copia `diagnosticar-aula` y `recomendar-mejoras` en:
+
+| Agente | Carpeta | Se detecta por |
+|---|---|---|
+| Claude (pestaña Code de Claude Desktop y Claude Code) | `~/.claude/skills/<skill>/` | `~/.claude/` o el comando `claude` |
+| Codex (app de ChatGPT/Codex, Codex CLI y extensión del IDE) | `~/.agents/skills/<skill>/` | `~/.codex/` o el comando `codex` |
+
+La carpeta de Codex es la de alcance «USER» (`$HOME/.agents/skills`) que documenta OpenAI en <https://learn.chatgpt.com/docs/build-skills> (<https://developers.openai.com/codex/skills> redirige ahí). En Windows, `~` es `%USERPROFILE%`.
+
+- Cada carpeta copiada lleva un archivo `.avac-diag-instalado`. Solo esas carpetas se reemplazan (`instalar-skills`) o se quitan (`desinstalar-skills`). Una carpeta con el mismo nombre sin esa marca (o un enlace simbólico) no se toca, salvo con `--forzar`; un enlace se quita sin seguirlo. Nada fuera de `<carpeta>/<skill>/` cambia.
+- La copia se hace en una carpeta temporal junto al destino y luego se mueve a su lugar.
+- Código de salida `1` si no se pudo instalar ninguna skill porque todas ya existían sin la marca.
+- Si las skills ya vienen de un plugin (marketplace), no hace falta instalarlas; tenerlas por las dos vías las duplica.
+- La app debe cerrarse por completo y abrirse de nuevo para ver las skills nuevas.
 
 ## Cómo lee el aula
 
@@ -112,13 +134,13 @@ Si no encuentra la sección «Resultados de aprendizaje», devuelve `ra: []` y e
 
 ```yaml
 version: 1
-sesiones: {1: "Sesión 1 · …"}
+areas: {1: "Diseño del aula"}   # área temática de cada criterio (antes «sesiones»; aún se acepta)
 reglas_redaccion: ["…"]
 alineamiento: {descripcion: "…", salida: "…", referencia: "…"}
 criterios:
   - id: S1-14
     nombre: …
-    sesion: 1
+    area: 1                    # clave de «areas» (antes «sesion»; aún se acepta)
     nivel: esencial            # esencial | recomendado
     tipo: automatico           # automatico | juicio
     donde: "…"
@@ -183,7 +205,7 @@ Para agregar una primitiva: una función en `src/avac_diag/primitives.py` decora
 
 ## Criterios propios del docente (mis-criterios.md)
 
-Un docente sin conocimientos técnicos agrega criterios de juicio y desactiva criterios del curso con un archivo Markdown, sin tocar el YAML.
+Un docente sin conocimientos técnicos agrega criterios de juicio y desactiva criterios base con un archivo Markdown, sin tocar el YAML.
 
 Búsqueda: `--mis-criterios` > `AVAC_DIAG_MIS_CRITERIOS` > `$AVAC_DIAG_HOME/mis-criterios.md` si existe. Una ruta explícita o de la variable que no existe es un error.
 
@@ -199,7 +221,7 @@ Búsqueda: `--mis-criterios` > `AVAC_DIAG_MIS_CRITERIOS` > `$AVAC_DIAG_HOME/mis-
 - S4-07
 ```
 
-- Cada título `##` (o más profundo), salvo «No usar», es un criterio de tipo `juicio`, con id `P-01`, `P-02`… en el orden del archivo, `origen: "propio"`, `sesion: null` y `sesion_nombre: "Criterios propios del docente"`.
+- Cada título `##` (o más profundo), salvo «No usar», es un criterio de tipo `juicio`, con id `P-01`, `P-02`… en el orden del archivo, `origen: "propio"`, `area: null` y `area_nombre: "Criterios propios del docente"`.
 - Datos como `- Campo: valor` (también `*`, `+` o `1.`). Los nombres de campo no distinguen mayúsculas, tildes ni espacios antes de `:` (`Dónde`/`Donde`, `Qué comprobar`/`Que comprobar`/`Qué revisar`). Una línea sin viñeta continúa el valor anterior.
 - `Nivel`: `esencial` o `recomendado` (por defecto). `Dónde`, `Qué comprobar` y `Pregunta` son obligatorios.
 - «No usar»: códigos de criterios (automáticos o de juicio), uno o varios por línea. Se quitan de `resultados`, `pendientes_juicio` y de los conteos, y se listan en `desactivados`. Un código que no existe va a `avisos` (no es un error).
@@ -231,7 +253,7 @@ La lista y sus rutas están en `DONDES` de `src/avac_diag/mis_criterios.py`. `av
 
 Contrato de DISENO.md, más:
 
-- en cada resultado y pendiente: `origen` (`curso` o `propio`), `sesion_nombre`, `donde`, `que_comprobar`; en los resultados, `ratio`;
+- en cada resultado y pendiente: `origen` (`base` o `propio`), `area` y `area_nombre` (el área temática, por ejemplo «Diseño del aula»), `donde`, `que_comprobar`; en los resultados, `ratio`;
 - `resumen`: cantidad por estado (`cumple`, `parcial`, `no_cumple`, `no_aplica`, `no_verificable`), `esenciales_pendientes` (esenciales en `parcial` o `no_cumple`) y `pendientes_juicio`;
 - `alineamiento`: `descripcion`, `salida` y `referencia` del YAML, más `ra`, `ra_fuente`, `ra_texto` (si no se separaron los RA) y `actividades_calificables`;
 - `reglas_redaccion` del YAML;

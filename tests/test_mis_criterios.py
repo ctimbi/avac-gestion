@@ -47,7 +47,7 @@ def test_archivo_valido():
     p1, p2 = m.criterios
     assert p1["nombre"] == "Cada unidad tiene un video de bienvenida"
     assert p1["nivel"] == "esencial" and p1["tipo"] == "juicio" and p1["origen"] == "propio"
-    assert p1["sesion"] is None and p1["sesion_nombre"] == ETIQUETA_PROPIOS
+    assert p1["area"] is None and p1["area_nombre"] == ETIQUETA_PROPIOS
     assert p1["donde"] == "Secciones" and p1["extracto"] == DONDES["Secciones"]
     assert p2["nivel"] == "recomendado"  # default
     assert p2["pregunta"] == "¿Cada Tarea incluye un ejemplo de lo que se espera?"  # continuation line
@@ -177,9 +177,9 @@ def test_evaluar_con_criterios_propios(aula, criterios_ejemplo):
     assert "E-01" not in ids_res and "J-02" not in ids_pend
     assert {"P-01", "P-02"} <= ids_pend
     p1 = next(p for p in ev["pendientes_juicio"] if p["id"] == "P-01")
-    assert p1["origen"] == "propio" and p1["sesion_nombre"] == ETIQUETA_PROPIOS
+    assert p1["origen"] == "propio" and p1["area_nombre"] == ETIQUETA_PROPIOS
     assert "secciones" in p1["extracto"]
-    assert all(r["origen"] == "curso" for r in ev["resultados"])
+    assert all(r["origen"] == "base" for r in ev["resultados"])
     assert ev["desactivados"] == [{"id": "E-01", "nombre": next(c["nombre"] for c in criterios_ejemplo["criterios"]
                                                                  if c["id"] == "E-01")},
                                   {"id": "J-02", "nombre": next(c["nombre"] for c in criterios_ejemplo["criterios"]

@@ -307,9 +307,9 @@ class Aula(TypedDict):
 class BaseCriterio(TypedDict):
     id: Any
     nombre: Any
-    origen: str  # "curso" (criterios.yaml) or "propio" (the teacher's mis-criterios.md)
-    sesion: Any
-    sesion_nombre: str | None
+    origen: str  # "base" (criterios.yaml) or "propio" (the teacher's mis-criterios.md)
+    area: Any  # thematic area number (key of «areas» in criterios.yaml); None for the teacher's own
+    area_nombre: str | None
     nivel: Any
     tipo: Any
     donde: Any

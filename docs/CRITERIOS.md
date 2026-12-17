@@ -1,8 +1,8 @@
 # Criterios del diagnóstico del aula
 
-47 criterios tomados de las sesiones 1 a 5 del curso. **Tipo:** «Automático» lo comprueba la herramienta contando en la configuración; «IA» lo juzga la IA citando la evidencia del aula. **Nivel:** E = esencial, R = recomendado.
+47 criterios base, en cinco áreas (fundamento: [DISENO.md](DISENO.md#fundamento)). **Tipo:** «Automático» lo comprueba la herramienta contando en la configuración; «IA» lo juzga la IA citando la evidencia del aula. **Nivel:** E = esencial, R = recomendado.
 
-## Sesión 1 · Diseñar el aula (19)
+## Área 1 · Diseño del aula (19)
 
 | Id | Criterio | Nivel | Tipo | Qué se comprueba | Dónde en el AVAC |
 |---|---|---|---|---|---|
@@ -26,7 +26,7 @@
 | S1-18 | Accesibilidad del contenido | E | IA | Encabezados reales (h4/h5), texto alternativo en imágenes, enlaces descriptivos (no «clic aquí»), tablas con fila de encabezado | HTML de resúmenes, descripciones y páginas |
 | S1-19 | Archivos y enlaces bien presentados | R | IA | Nombre con tipo y tema; un archivo por recurso; Carpeta para varios; Archivo incrustado; URL en ventana emergente | Ajustes de Archivo y URL › Apariencia |
 
-## Sesión 2 · Interacción y colaboración (10)
+## Área 2 · Interacción y colaboración (10)
 
 | Id | Criterio | Nivel | Tipo | Qué se comprueba | Dónde en el AVAC |
 |---|---|---|---|---|---|
@@ -41,7 +41,7 @@
 | S2-09 | Configuración del Taller | R | IA | Estrategia Rúbrica; Envío 80 y Evaluación 20 con categoría; instrucciones de envío y de evaluación; fechas de cada fase y cambio automático; 2 o 3 evaluaciones; ejemplos y retroalimentación global | Ajustes del Taller |
 | S2-10 | Modo de grupo coherente | R | IA | Modo de grupo activado cuando la consigna es grupal | Ajustes comunes del módulo |
 
-## Sesión 3 · Tareas, rúbricas y retroalimentación (6)
+## Área 3 · Tareas, rúbricas y retroalimentación (6)
 
 | Id | Criterio | Nivel | Tipo | Qué se comprueba | Dónde en el AVAC |
 |---|---|---|---|---|---|
@@ -52,7 +52,7 @@
 | S3-05 | Retroalimentación habilitada | E | IA | Comentarios de retroalimentación activos (y Anotar PDF si se entrega PDF) | Tarea › Tipos de retroalimentación |
 | S3-06 | Entrega por grupo y flujo de calificación | R | IA | Entrega por grupo en trabajos de equipo; workflow de calificaciones cuando hay varios evaluadores | Tarea › Configuración de entrega por grupo y Calificación |
 
-## Sesión 4 · Cuestionarios, banco de preguntas y Lección (8)
+## Área 4 · Cuestionarios, banco de preguntas y lección (8)
 
 | Id | Criterio | Nivel | Tipo | Qué se comprueba | Dónde en el AVAC |
 |---|---|---|---|---|---|
@@ -65,7 +65,7 @@
 | S4-07 | Lección ramificada | R | IA | Al menos dos decisiones que llevan a páginas distintas y una página de error que regresa a la decisión | Lección › Editar |
 | S4-08 | Retroalimentación por pregunta | E | IA | Retroalimentación general y por opción; información para evaluadores en ensayos | Formulario de cada pregunta |
 
-## Sesión 5 · Libro de calificaciones y seguimiento (4)
+## Área 5 · Libro de calificaciones y seguimiento (4)
 
 | Id | Criterio | Nivel | Tipo | Qué se comprueba | Dónde en el AVAC |
 |---|---|---|---|---|---|

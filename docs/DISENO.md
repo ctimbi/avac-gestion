@@ -1,6 +1,6 @@
 # Diseño de avac-gestion
 
-Herramienta para que un docente diagnostique su aula del AVAC (Moodle 4.5 de la UPS) con los criterios del curso «Uso avanzado del AVAC con IA para la gestión académica». Después recibe recomendaciones de mejora. Funciona en Claude Code, Codex y Gemini CLI.
+Herramienta para que un docente diagnostique el diseño de su aula del AVAC (Moodle 4.5 de la UPS) con criterios base agrupados en cinco áreas, y reciba después recomendaciones de mejora. Funciona en la pestaña Code de Claude Desktop, Claude Code, la app de ChatGPT/Codex, Codex CLI y Gemini CLI.
 
 ## Principios
 
@@ -8,7 +8,7 @@ Herramienta para que un docente diagnostique su aula del AVAC (Moodle 4.5 de la 
 2. **Lo determinista en código y el juicio en la IA.** Los criterios que se pueden contar (por ejemplo, actividades con finalización) se evalúan en Python. La IA evalúa solo los criterios de juicio (por ejemplo, si un logro es observable) y siempre cita la evidencia.
 3. **El docente inicia sesión.** La herramienta abre un navegador y el docente entra con su cuenta. Nunca se escriben contraseñas.
 4. **Solo lectura.** La herramienta no cambia nada en el AVAC. Las recomendaciones las aplica el docente.
-5. **Una sola fuente de criterios:** `criterios/criterios.yaml`, derivada de las sesiones 1 a 5 del curso. El docente puede agregar criterios de juicio propios y desactivar criterios del curso con un Markdown sencillo, `mis-criterios.md`; ese archivo solo dice qué revisar y no cambia las reglas de privacidad ni de las skills.
+5. **Una sola fuente de criterios:** `criterios/criterios.yaml` (ver «Fundamento»), con cada criterio en un área temática. El docente puede agregar criterios de juicio propios y desactivar criterios base con un Markdown sencillo, `mis-criterios.md`; ese archivo solo dice qué revisar y no cambia las reglas de privacidad ni de las skills.
 
 ## Piezas
 
@@ -17,14 +17,17 @@ avac-gestion/
 ├─ .claude-plugin/plugin.json, marketplace.json   Claude Code (Codex también lee marketplace.json)
 ├─ .codex-plugin/plugin.json                      Codex
 ├─ gemini-extension.json + GEMINI.md               Gemini CLI
+├─ INSTALAR.md                                     Instrucciones de instalación que sigue la IA
 ├─ skills/diagnosticar-aula/SKILL.md              Paso 1
 ├─ skills/recomendar-mejoras/SKILL.md             Paso 2
-├─ criterios/criterios.yaml                       Criterios del curso (id, sesión, tipo, nivel, cómo verificar)
+├─ criterios/criterios.yaml                       Criterios base (id, área, tipo, nivel, cómo verificar)
 ├─ src/avac_diag/                                 CLI de Python «avac-diag»
 └─ tests/                                         Pruebas con HTML de ejemplo (sin red)
 ```
 
-El CLI se instala una vez (`uv tool install` o `pipx install` desde el repositorio) y queda en el PATH. Así las tres herramientas lo llaman igual. Las skills verifican primero `avac-diag --version`.
+El CLI se instala una vez con `uv tool install` desde el ZIP de GitHub (sin git) y queda en `~/.local/bin`. Así todos los agentes lo llaman igual. Las skills verifican primero `avac-diag --version` y, si no está en el PATH de la sesión, usan la ruta completa; si no existe, siguen `INSTALAR.md`.
+
+En la app de escritorio no hay forma documentada de agregar un marketplace de GitHub, así que la instalación por defecto copia las skills en la carpeta personal de cada agente (`avac-diag instalar-skills`: `~/.claude/skills/` y `~/.agents/skills/`). Por eso el paquete incluye las skills y los criterios (`hatch_build.py`). Quien usa la terminal puede instalar el plugin desde el marketplace.
 
 ## CLI avac-diag
 
@@ -36,6 +39,7 @@ El CLI se instala una vez (`uv tool install` o `pipx install` desde el repositor
 | `avac-diag ra [archivo.pdf\|.docx\|.txt\|.md] [--salida DIR]` | Extrae los resultados de aprendizaje; sin archivo, usa el plan analítico que descargó `leer` en `DIR` | `DIR/ra.json` |
 | `avac-diag evaluar DIR [--mis-criterios RUTA]` | Aplica los criterios automáticos de `criterios.yaml` a `aula.json` (+`ra.json`); agrega los criterios propios del docente y quita los de «No usar» | `DIR/evaluacion.json`, `DIR/juicio/<id>.json` |
 | `avac-diag plantilla-criterios [RUTA] [--forzar]` | Escribe una plantilla comentada de `mis-criterios.md` | `~/.avac-gestion/mis-criterios.md` (0600) |
+| `avac-diag instalar-skills` / `desinstalar-skills` | Copia o quita las skills en la carpeta personal de Claude y de Codex; solo toca las carpetas que creó (marca `.avac-diag-instalado`) | `~/.claude/skills/<skill>/`, `~/.agents/skills/<skill>/` |
 
 Variables de entorno: `AVAC_DIAG_SESION` (ruta de un storageState a usar en lugar del guardado), `AVAC_DIAG_HOME` (por defecto `~/.avac-gestion`) y `AVAC_DIAG_MIS_CRITERIOS` (ruta de `mis-criterios.md`).
 
@@ -98,7 +102,7 @@ Están siempre prohibidas: `user/`, `report/`, `grade/report/`, `mod/*/report.ph
   "version": 1,
   "curso": {"id": 982, "nombre": "..."},
   "resultados": [
-    {"id": "S1-03", "nombre": "...", "sesion": 1, "nivel": "esencial|recomendado", "tipo": "automatico",
+    {"id": "S1-03", "nombre": "...", "area": 1, "area_nombre": "Diseño del aula", "nivel": "esencial|recomendado", "tipo": "automatico",
      "estado": "cumple|parcial|no_cumple|no_aplica|no_verificable", "evidencia": ["Sección 2: sin resumen", "..."]}
   ],
   "pendientes_juicio": [
@@ -110,22 +114,25 @@ Están siempre prohibidas: `user/`, `report/`, `grade/report/`, `mod/*/report.ph
 }
 ```
 
-Cada resultado y pendiente lleva `origen`: `curso` (de `criterios.yaml`) o `propio` (de `mis-criterios.md`, ids `P-01`, `P-02`…, `sesion_nombre` «Criterios propios del docente»).
+Cada resultado y pendiente lleva `origen`: `base` (de `criterios.yaml`) o `propio` (de `mis-criterios.md`, ids `P-01`, `P-02`…, `area_nombre` «Criterios propios del docente»).
 
 `no_verificable`: el criterio no se pudo comprobar automáticamente porque la página que necesita no se pudo leer o cambió de formato (evidencia «No se pudo leer…»). No es un incumplimiento: el informe pide revisarlo a mano. `no_aplica` queda para lo que no hay que medir.
 
 ## Skills
 
 - **diagnosticar-aula:** `verificar` → `login` (si hace falta) → `leer` (descarga el plan analítico) → `ra` (sin archivo; pide el plan al docente solo si el aula no lo tiene o no trae RA) → ofrece criterios propios (la IA escribe `mis-criterios.md` con lo que el docente describe y se lo muestra) → `evaluar` → la IA resuelve `pendientes_juicio` y arma la matriz RA × actividades. Escribe `diagnostico.md` y `diagnostico.json` en `diagnostico-aula-<id>/`.
-- **recomendar-mejoras:** lee `diagnostico.json` y escribe `recomendaciones.md`. Prioriza lo esencial. Cada recomendación dice qué cambiar, por qué (criterio y RA), dónde en el AVAC y en qué sesión y Guía del curso se aprendió (o «criterio propio del docente»). Cuando corresponde, propone un texto listo para pegar. No aplica cambios.
+- **recomendar-mejoras:** lee `diagnostico.json` y escribe `recomendaciones.md`. Prioriza lo esencial. Cada recomendación dice qué cambiar, por qué (criterio y RA), dónde en el AVAC y a qué área de los lineamientos pertenece (o «criterio propio del docente»). Cuando corresponde, propone un texto listo para pegar. No aplica cambios.
 
-## Proyecto final del curso
+## Ciclo de mejora
 
 1. Diagnóstico inicial.
 2. Recomendaciones.
 3. El docente aplica los cambios.
-4. Diagnóstico final.
-5. Entrega de los dos diagnósticos, las recomendaciones y capturas.
+4. Diagnóstico final y comparación con el inicial.
+
+## Fundamento
+
+Los criterios base se apoyan en los lineamientos del curso «Uso avanzado del AVAC con IA para la gestión académica» de la UPS. Se agrupan en cinco áreas (claves de `areas` en `criterios.yaml`): 1 Diseño del aula; 2 Interacción y colaboración; 3 Tareas, rúbricas y retroalimentación; 4 Cuestionarios, banco de preguntas y lección; 5 Libro de calificaciones y seguimiento. Los códigos de criterio (`S1-01`…`S5-04`) conservan el número del área.
 
 ## Notas de implementación
 

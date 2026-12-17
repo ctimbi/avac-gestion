@@ -2,7 +2,7 @@
   "name": "avac-gestion",
   "displayName": "AVAC: diagnóstico del aula",
   "version": "0.1.0",
-  "description": "Diagnóstico del aula del AVAC (Moodle) con los criterios del curso de uso avanzado del AVAC y recomendaciones de mejora. Sin datos personales de estudiantes.",
+  "description": "Diagnóstico del diseño de un aula del AVAC (Moodle de la UPS) y recomendaciones de mejora: diseño del aula, interacción, tareas y rúbricas, cuestionarios y libro de calificaciones. Solo lectura y sin datos personales de estudiantes.",
   "shortDescription": "Diagnostica su aula del AVAC y propone mejoras.",
   "author": { "name": "UPS Posgrados" },
   "license": "MIT",
