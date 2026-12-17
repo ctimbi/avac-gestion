@@ -1,0 +1,14 @@
+{
+  "name": "avac-ups",
+  "owner": { "name": "UPS Posgrados" },
+  "metadata": {
+    "description": "Herramientas para docentes del AVAC de la UPS"
+  },
+  "plugins": [
+    {
+      "name": "avac-gestion",
+      "source": "./",
+      "description": "Diagnóstico del aula del AVAC y recomendaciones de mejora según el curso de uso avanzado del AVAC."
+    }
+  ]
+}

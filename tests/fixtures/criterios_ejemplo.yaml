@@ -1,0 +1,55 @@
+# Example criteria for tests and documentation. The real file is criterios/criterios.yaml.
+version: 1
+sesiones:
+  1: "Sesión 1 · Diseñar el aula"
+  4: "Sesión 4 · Cuestionarios"
+  5: "Sesión 5 · Libro de calificaciones"
+reglas_redaccion:
+  - "«Un estudiante», nunca «su estudiante»."
+alineamiento:
+  descripcion: "Cada RA tiene al menos una actividad que lo evalúa."
+  salida: "Tabla RA → actividades → peso."
+  referencia: "Sesión 1 y Sesión 5"
+criterios:
+  - {id: E-01, nombre: Finalización habilitada, sesion: 1, nivel: esencial, tipo: automatico, donde: "Configuración del curso", que_comprobar: "Habilitada",
+     verificacion: {primitiva: curso_finalizacion_habilitada, params: {}}}
+  - {id: E-02, nombre: Secciones con resumen, sesion: 1, nivel: esencial, tipo: automatico,
+     verificacion: {primitiva: secciones_con_resumen, params: {min_caracteres: 20, excluir_general: true}}}
+  - {id: E-03, nombre: Resumen con logros, sesion: 1, nivel: esencial, tipo: automatico,
+     verificacion: {primitiva: resumen_contiene, params: {palabras: ["logro", "resultado de aprendizaje"], excluir_general: true}}}
+  - {id: E-04, nombre: Finalización en actividades, sesion: 1, nivel: esencial, tipo: automatico,
+     verificacion: {primitiva: modulos_con_finalizacion, params: {tipos: [page, assign, forum, quiz]}}}
+  - {id: E-05, nombre: Descripción en actividades, sesion: 1, nivel: recomendado, tipo: automatico,
+     verificacion: {primitiva: modulos_con_descripcion, params: {tipos: [assign, forum, quiz], min_caracteres: 10}}}
+  - {id: E-06, nombre: Para qué en descripciones, sesion: 1, nivel: esencial, tipo: automatico,
+     verificacion: {primitiva: descripcion_contiene, params: {tipos: [page, assign, forum, quiz], palabras: ["para que"]}}}
+  - {id: E-07, nombre: Tareas con rúbrica, sesion: 3, nivel: esencial, tipo: automatico,
+     verificacion: {primitiva: calificables_con_metodo, params: {tipos: [assign, forum], metodos: [rubric, guide]}}}
+  - {id: E-08, nombre: Hay Taller, sesion: 2, nivel: recomendado, tipo: automatico,
+     verificacion: {primitiva: existe_modulo, params: {tipos: [workshop], minimo: 1}}}
+  - {id: E-09, nombre: Ruta con restricciones, sesion: 1, nivel: esencial, tipo: automatico,
+     verificacion: {primitiva: modulos_con_restriccion, params: {tipos: [assign, forum, quiz]}, umbral_cumple: 0.6, umbral_parcial: 0.3}}
+  - {id: E-10, nombre: Retroalimentación global, sesion: 4, nivel: esencial, tipo: automatico,
+     verificacion: {primitiva: cuestionarios_con_retroalimentacion, params: {}}}
+  - {id: E-11, nombre: Banco con categorías, sesion: 4, nivel: esencial, tipo: automatico,
+     verificacion: {primitiva: banco_con_categorias, params: {minimo: 2}}}
+  - {id: E-12, nombre: Libro con categorías, sesion: 5, nivel: esencial, tipo: automatico,
+     verificacion: {primitiva: libro_con_categorias, params: {minimo: 2}}}
+  - {id: E-13, nombre: Secciones visibles con contenido, sesion: 1, nivel: recomendado, tipo: automatico,
+     verificacion: {primitiva: secciones_visibles_con_contenido, params: {}}}
+  - id: J-01
+    nombre: Logros observables
+    sesion: 1
+    nivel: esencial
+    tipo: juicio
+    donde: "Resumen de cada sección"
+    que_comprobar: "Verbos observables"
+    pregunta: "¿Los logros usan verbos observables?"
+    extracto: [secciones.nombre, secciones.resumen_texto]
+  - id: J-02
+    nombre: Rúbricas de calidad
+    sesion: 3
+    nivel: esencial
+    tipo: juicio
+    pregunta: "¿Las rúbricas tienen niveles observables?"
+    extracto: [curso, modulos.tipo, modulos.nombre, modulos.rubrica, actividad_curso]

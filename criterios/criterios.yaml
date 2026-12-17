@@ -1,0 +1,497 @@
+# Criterios del curso «Uso avanzado del AVAC con IA para la gestión académica».
+# Fuente: sesiones 1 a 5 del curso (diapositivas, Guía paso a paso y consignas de las actividades).
+# tipo: automatico → lo evalúa «avac-diag evaluar»; juicio → lo evalúa la IA con la evidencia de «extracto».
+# nivel: esencial | recomendado.
+# Tipos de módulo de Moodle: recursos = resource, url, page, folder, book; actividades = assign, forum, quiz, workshop, lesson, h5pactivity.
+
+version: 1
+
+sesiones:
+  1: "Sesión 1 · Diseñar el aula"
+  2: "Sesión 2 · Interacción y colaboración"
+  3: "Sesión 3 · Tareas, rúbricas y retroalimentación"
+  4: "Sesión 4 · Cuestionarios, banco de preguntas y Lección"
+  5: "Sesión 5 · Libro de calificaciones y seguimiento"
+
+reglas_redaccion:
+  - "«Un estudiante», nunca «su estudiante»."
+  - "«Calificación», nunca «nota»."
+  - "Sin fechas fijas en textos reutilizables: «hasta la fecha indicada en el aula»."
+  - "Enlaces que dicen a dónde llevan; nunca «clic aquí»."
+  - "Nombres exactos del AVAC (por ejemplo, «Calificación avanzada»)."
+  - "Trato de «usted» al estudiante."
+
+alineamiento:
+  descripcion: >
+    Cada resultado de aprendizaje (RA) del programa analítico debe tener al menos una actividad que lo evalúe,
+    y cada actividad calificable debe responder a un RA, con un tipo de actividad acorde al verbo del RA:
+    analizar → caso con rúbrica; aplicar → informe; argumentar → ensayo; crear → proyecto con guía de evaluación;
+    reflexionar → diario con guía. Los logros de la unidad se copian del programa, no se inventan.
+  salida: "Tabla «resultado de aprendizaje → actividades que lo evalúan → peso en el libro» y lista de problemas: RA sin actividad, actividades sin RA, pesos distintos del plan."
+  referencia: "Sesión 1 (plan del aula) y Sesión 5 (análisis del aula)"
+
+criterios:
+
+# ---------------------------------------------------------------- Sesión 1
+- id: S1-01
+  nombre: Seguimiento de finalización habilitado
+  sesion: 1
+  nivel: esencial
+  tipo: automatico
+  donde: "Configuración del curso › Finalización"
+  que_comprobar: "«Habilitar seguimiento de finalización» = Sí"
+  verificacion: {primitiva: curso_finalizacion_habilitada, params: {}}
+
+- id: S1-02
+  nombre: Condiciones de finalización visibles y secciones ocultas invisibles
+  sesion: 1
+  nivel: recomendado
+  tipo: juicio
+  donde: "Configuración del curso"
+  que_comprobar: "«Mostrar condiciones de finalización de actividad» = Sí y secciones ocultas «totalmente invisibles»"
+  pregunta: "¿Los ajustes del curso muestran las condiciones de finalización y dejan invisibles las secciones ocultas?"
+  extracto: [curso]
+
+- id: S1-03
+  nombre: Formato y fechas del curso
+  sesion: 1
+  nivel: recomendado
+  tipo: juicio
+  donde: "Configuración del curso"
+  que_comprobar: "Formato por temas o secciones personalizadas, una sección por unidad; fechas de inicio y fin del periodo"
+  pregunta: "¿El formato es por temas o secciones personalizadas, con una sección por unidad, y las fechas del curso corresponden a un periodo?"
+  extracto: [curso, secciones.nombre]
+
+- id: S1-04
+  nombre: Presentación del docente y bienvenida
+  sesion: 1
+  nivel: esencial
+  tipo: juicio
+  donde: "Sección General"
+  que_comprobar: "Área de texto con foto, nombre, correo institucional, breve reseña y bienvenida"
+  pregunta: "¿La sección General presenta al docente (foto, nombre, contacto, reseña) y da la bienvenida? No copie el nombre ni el correo en el informe."
+  extracto: [secciones.nombre, secciones.resumen_texto, modulos.tipo, modulos.descripcion_texto]
+
+- id: S1-05
+  nombre: Guía del curso
+  sesion: 1
+  nivel: esencial
+  tipo: juicio
+  donde: "Sección General › Página"
+  que_comprobar: "Una Página con resultados de aprendizaje, unidades y plan de evaluación (componentes, puntos, total 100, aprobación 70)"
+  pregunta: "¿Hay en la sección General una Página que reúna los resultados de aprendizaje, las unidades y el plan de evaluación con componentes, puntos, total 100 y calificación para aprobar 70?"
+  extracto: [secciones.nombre, "modulos[page].nombre", "modulos[page].descripcion_texto", "modulos[page].ajustes"]
+
+- id: S1-06
+  nombre: Foro de presentación
+  sesion: 1
+  nivel: recomendado
+  tipo: juicio
+  donde: "Sección General › Foro"
+  que_comprobar: "Foro de presentación de tipo «Cada persona plantea un tema» con descripción visible"
+  pregunta: "¿Existe un foro de presentación del tipo «Cada persona plantea un tema» con su descripción visible?"
+  extracto: ["modulos[forum].nombre", "modulos[forum].ajustes", "modulos[forum].descripcion_texto"]
+
+- id: S1-07
+  nombre: Canales de comunicación
+  sesion: 1
+  nivel: esencial
+  tipo: juicio
+  donde: "Sección General › Avisos y foro de consultas"
+  que_comprobar: "Avisos con suscripción forzosa; foro de consultas cuya descripción indica el tiempo de respuesta"
+  pregunta: "¿Avisos tiene suscripción forzosa y hay un foro de consultas que indique en cuánto tiempo responde el docente?"
+  extracto: ["modulos[forum].nombre", "modulos[forum].ajustes", "modulos[forum].descripcion_texto"]
+
+- id: S1-08
+  nombre: Calendario de sesiones y enlace a la clase
+  sesion: 1
+  nivel: recomendado
+  tipo: juicio
+  donde: "Sección General"
+  que_comprobar: "Tabla de sesiones en vivo y un recurso URL cuyo nombre dice a dónde lleva, en ventana emergente"
+  pregunta: "¿Hay un calendario de sesiones y un recurso URL a la clase con nombre descriptivo que se abre en ventana emergente?"
+  extracto: [secciones.resumen_texto, "modulos[url,label].nombre", "modulos[url].ajustes", "modulos[label].descripcion_texto"]
+
+- id: S1-09
+  nombre: Recuadro de cada unidad
+  sesion: 1
+  nivel: esencial
+  tipo: automatico
+  donde: "Resumen de cada sección de unidad"
+  que_comprobar: "El resumen incluye descripción de la unidad, logros de aprendizaje y contenido"
+  verificacion: {primitiva: resumen_contiene, params: {palabras: ["logro", "resultado de aprendizaje", "resultados de aprendizaje"], excluir_general: true}}
+
+- id: S1-10
+  nombre: Logros observables y tomados del programa
+  sesion: 1
+  nivel: esencial
+  tipo: juicio
+  donde: "Resumen de cada sección de unidad"
+  que_comprobar: "Los logros usan verbos observables y corresponden a los resultados de aprendizaje del programa analítico"
+  pregunta: "¿Los logros de cada unidad usan verbos observables (analizar, aplicar, argumentar…) y corresponden a los RA del programa? Señale los que usan verbos no observables (conocer, entender, saber)."
+  extracto: [secciones.nombre, secciones.resumen_texto]
+
+- id: S1-11
+  nombre: Recursos y actividades separados
+  sesion: 1
+  nivel: esencial
+  tipo: juicio
+  donde: "Cada sección de unidad"
+  que_comprobar: "Encabezados «Recursos de aprendizaje» y «Actividades de aprendizaje» (Áreas de texto)"
+  pregunta: "¿Cada unidad separa sus elementos con encabezados de «Recursos de aprendizaje» y «Actividades de aprendizaje»?"
+  extracto: [secciones.nombre, modulos.tipo, modulos.nombre, modulos.descripcion_texto]
+
+- id: S1-12
+  nombre: «Para qué» y tiempo estimado en cada elemento
+  sesion: 1
+  nivel: esencial
+  tipo: automatico
+  donde: "Descripción de cada recurso y actividad (con «Muestra la descripción en la página del curso»)"
+  que_comprobar: "La descripción incluye «Para qué» y el tiempo estimado"
+  verificacion: {primitiva: descripcion_contiene, params: {tipos: [resource, url, page, folder, book, assign, forum, quiz, workshop, lesson, h5pactivity], palabras: ["para qué"]}}
+
+- id: S1-13
+  nombre: Al menos una actividad por unidad
+  sesion: 1
+  nivel: esencial
+  tipo: juicio
+  donde: "Página del curso"
+  que_comprobar: "Cada unidad tiene al menos una Tarea, Foro, Cuestionario, Taller o Lección"
+  pregunta: "¿Cada sección de unidad (no la General) tiene al menos una actividad (assign, forum, quiz, workshop o lesson)? Liste las unidades que no la tienen."
+  extracto: [secciones.nombre, modulos.tipo, modulos.nombre]
+
+- id: S1-14
+  nombre: Finalización en cada recurso y actividad
+  sesion: 1
+  nivel: esencial
+  tipo: automatico
+  donde: "Ajustes de cada elemento › Condiciones de finalización"
+  que_comprobar: "Condición distinta de «Nada» (las Áreas de texto quedan sin finalización)"
+  verificacion: {primitiva: modulos_con_finalizacion, params: {tipos: [resource, url, page, folder, book, assign, forum, quiz, workshop, lesson, h5pactivity, scorm]}}
+
+- id: S1-15
+  nombre: Ruta encadenada con restricciones
+  sesion: 1
+  nivel: esencial
+  tipo: automatico
+  donde: "Ajustes de cada actividad › Restricciones de acceso"
+  que_comprobar: "Las actividades se habilitan al completar la anterior, con la condición visible"
+  verificacion: {primitiva: modulos_con_restriccion, params: {tipos: [assign, forum, quiz, workshop, lesson]}, umbral_cumple: 0.6, umbral_parcial: 0.3}
+
+- id: S1-16
+  nombre: Unidad siguiente restringida
+  sesion: 1
+  nivel: esencial
+  tipo: juicio
+  donde: "Ajustes de la sección › Restricciones de acceso"
+  que_comprobar: "Cada unidad a partir de la segunda se habilita por finalización de la anterior o por fecha"
+  pregunta: "¿Las secciones de unidad a partir de la segunda tienen una restricción de acceso (finalización de la anterior o fecha)?"
+  extracto: [secciones.nombre, secciones.visible, secciones.restriccion]
+
+- id: S1-17
+  nombre: Plan de evaluación completo
+  sesion: 1
+  nivel: esencial
+  tipo: juicio
+  donde: "Guía del curso"
+  que_comprobar: "Tabla con componentes, puntos, actividades por componente, total 100 y aprobación 70"
+  pregunta: "¿Hay un plan de evaluación con componentes, puntos, actividades por componente, total 100 y aprobación 70? Transcriba el plan (sin datos personales) para usarlo en el alineamiento y en S5."
+  extracto: [secciones.resumen_texto, "modulos[page,label].nombre", "modulos[page,label].descripcion_texto"]
+
+- id: S1-18
+  nombre: Accesibilidad del contenido
+  sesion: 1
+  nivel: esencial
+  tipo: juicio
+  donde: "HTML de resúmenes, descripciones y páginas"
+  que_comprobar: "Encabezados reales (h4/h5), texto alternativo en imágenes, enlaces descriptivos (no «clic aquí»), tablas con fila de encabezado"
+  pregunta: "Revise el HTML: ¿usa encabezados h4/h5 en lugar de texto grande o negrita, tiene alt en las imágenes informativas, evita «clic aquí» y las tablas de datos tienen <th>? Cite los elementos que fallan."
+  extracto: [secciones.nombre, secciones.resumen_html, modulos.nombre, modulos.descripcion_html]
+
+- id: S1-19
+  nombre: Archivos y enlaces bien presentados
+  sesion: 1
+  nivel: recomendado
+  tipo: juicio
+  donde: "Ajustes de Archivo y URL › Apariencia"
+  que_comprobar: "Nombre con tipo y tema; un archivo por recurso; Carpeta para varios; Archivo incrustado; URL en ventana emergente"
+  pregunta: "¿Los Archivos tienen nombre con tipo y tema y se muestran incrustados, y las URL se abren en ventana emergente?"
+  extracto: ["modulos[resource,url,folder].nombre", "modulos[resource,url,folder].ajustes"]
+
+# ---------------------------------------------------------------- Sesión 2
+- id: S2-01
+  nombre: Consigna completa en foros y Taller
+  sesion: 2
+  nivel: esencial
+  tipo: juicio
+  donde: "Descripción del foro o Taller"
+  que_comprobar: "Para qué y tiempo; qué publicar y extensión; regla de interacción; dos plazos; criterio de calificación"
+  pregunta: "Para cada foro calificable y Taller: ¿la consigna dice para qué, cuánto tiempo, qué publicar y con qué extensión, a cuántos responder y cómo, los dos plazos y el criterio de calificación?"
+  extracto: ["modulos[forum,workshop].nombre", "modulos[forum,workshop].descripcion_texto"]
+
+- id: S2-02
+  nombre: Tipo de foro según el propósito
+  sesion: 2
+  nivel: esencial
+  tipo: juicio
+  donde: "Ajustes del foro › Tipo de foro"
+  que_comprobar: "P y R, Debate sencillo, Cada persona plantea un tema, Blog o General según la consigna"
+  pregunta: "¿El tipo de cada foro corresponde a lo que pide su consigna?"
+  extracto: ["modulos[forum].nombre", "modulos[forum].ajustes", "modulos[forum].descripcion_texto"]
+
+- id: S2-03
+  nombre: Foro calificado con rúbrica
+  sesion: 2
+  nivel: esencial
+  tipo: automatico
+  donde: "Ajustes del foro › Calificación del foro completo"
+  que_comprobar: "Tipo Puntuación y método Rúbrica o Guía"
+  verificacion: {primitiva: calificables_con_metodo, params: {tipos: [forum], metodos: [rubric, guide]}}
+
+- id: S2-04
+  nombre: Plazos y sin doble calificación en el foro
+  sesion: 2
+  nivel: esencial
+  tipo: juicio
+  donde: "Ajustes del foro › Disponibilidad y Calificaciones"
+  que_comprobar: "Fecha de entrega y fecha límite; «Tipo de consolidación» = No hay valoraciones cuando se califica el foro completo"
+  pregunta: "En los foros calificados: ¿tienen fecha de entrega y fecha límite, y la consolidación está en «No hay valoraciones» para no calificar dos veces?"
+  extracto: ["modulos[forum].nombre", "modulos[forum].ajustes", "modulos[forum].calificacion"]
+
+- id: S2-05
+  nombre: Finalización del foro por participación
+  sesion: 2
+  nivel: esencial
+  tipo: juicio
+  donde: "Ajustes del foro › Condiciones de finalización"
+  que_comprobar: "Finalización por publicaciones, temas o respuestas (por ejemplo, un tema y dos respuestas)"
+  pregunta: "¿Los foros calificables se completan por participación (temas o respuestas) y no solo por verlos?"
+  extracto: ["modulos[forum].nombre", "modulos[forum].finalizacion"]
+
+- id: S2-06
+  nombre: Suscripción adecuada
+  sesion: 2
+  nivel: recomendado
+  tipo: juicio
+  donde: "Ajustes del foro › Suscripción"
+  que_comprobar: "Avisos forzosa; foro calificable automática; foro de consultas opcional"
+  pregunta: "¿El modo de suscripción de cada foro corresponde a su función?"
+  extracto: ["modulos[forum].nombre", "modulos[forum].ajustes"]
+
+- id: S2-07
+  nombre: Aporte propio y política de IA en la consigna
+  sesion: 2
+  nivel: esencial
+  tipo: juicio
+  donde: "Descripción de foros, Taller y Tareas"
+  que_comprobar: "Pide un caso, contexto o evidencia propia y declara el nivel de uso de IA permitido con un modelo de declaración"
+  pregunta: "¿Las consignas piden algo propio del estudiante (caso, contexto, evidencia) y dicen qué uso de IA se permite y cómo declararlo?"
+  extracto: ["modulos[forum,workshop,assign].nombre", "modulos[forum,workshop,assign].descripcion_texto"]
+
+- id: S2-08
+  nombre: Taller entre pares
+  sesion: 2
+  nivel: recomendado
+  tipo: automatico
+  donde: "Página del curso"
+  que_comprobar: "Hay al menos un Taller"
+  verificacion: {primitiva: existe_modulo, params: {tipos: [workshop], minimo: 1}}
+
+- id: S2-09
+  nombre: Configuración del Taller
+  sesion: 2
+  nivel: recomendado
+  tipo: juicio
+  donde: "Ajustes del Taller"
+  que_comprobar: "Estrategia Rúbrica; Envío 80 y Evaluación 20 con categoría; instrucciones de envío y de evaluación; fechas de cada fase y cambio automático; 2 o 3 evaluaciones; ejemplos y retroalimentación global"
+  pregunta: "Si hay Taller: ¿estrategia Rúbrica, puntos de envío y evaluación con categoría, instrucciones de envío y de evaluación, fechas de cada fase, cambio de fase automático y retroalimentación global? Si no hay Taller, responda no_aplica."
+  extracto: ["modulos[workshop].nombre", "modulos[workshop].ajustes", "modulos[workshop].calificacion", "modulos[workshop].rubrica"]
+
+- id: S2-10
+  nombre: Modo de grupo coherente
+  sesion: 2
+  nivel: recomendado
+  tipo: juicio
+  donde: "Ajustes comunes del módulo"
+  que_comprobar: "Modo de grupo activado cuando la consigna es grupal"
+  pregunta: "¿Las actividades cuya consigna es grupal tienen modo de grupo?"
+  extracto: ["modulos[assign,forum,workshop].nombre", "modulos[assign,forum,workshop].modo_grupo", "modulos[assign,forum,workshop].descripcion_texto"]
+
+# ---------------------------------------------------------------- Sesión 3
+- id: S3-01
+  nombre: Consigna completa de la tarea
+  sesion: 3
+  nivel: esencial
+  tipo: juicio
+  donde: "Tarea › Descripción"
+  que_comprobar: "Para qué, pasos numerados, qué entregar (formato y extensión), criterios, aporte propio y uso de IA permitido"
+  pregunta: "Para cada Tarea: ¿la consigna tiene para qué, pasos numerados, qué entregar con formato y extensión, criterios de calificación, algo propio del estudiante y el uso de IA permitido?"
+  extracto: ["modulos[assign].nombre", "modulos[assign].descripcion_texto"]
+
+- id: S3-02
+  nombre: Entrega con formato y fechas
+  sesion: 3
+  nivel: esencial
+  tipo: juicio
+  donde: "Tarea › Tipos de entrega y Disponibilidad"
+  que_comprobar: "Tipos de entrega con número y tipo de archivos; permitir entregas desde, fecha de entrega, fecha límite y recordatorio para calificar"
+  pregunta: "¿Cada Tarea limita el número y tipo de archivos y tiene las fechas configuradas de forma coherente con la consigna?"
+  extracto: ["modulos[assign].nombre", "modulos[assign].ajustes"]
+
+- id: S3-03
+  nombre: Tarea con método avanzado
+  sesion: 3
+  nivel: esencial
+  tipo: automatico
+  donde: "Tarea › Calificación › Método de calificación"
+  que_comprobar: "Rúbrica o Guía de evaluación"
+  verificacion: {primitiva: calificables_con_metodo, params: {tipos: [assign], metodos: [rubric, guide]}}
+
+- id: S3-04
+  nombre: Calidad de la rúbrica
+  sesion: 3
+  nivel: esencial
+  tipo: juicio
+  donde: "Calificación avanzada"
+  que_comprobar: "«Listo para su uso»; 3 a 5 criterios; 4 niveles; cada nivel describe algo visible en el trabajo; visible antes de entregar"
+  pregunta: "Para cada rúbrica: ¿está lista para su uso, tiene 3 a 5 criterios y 4 niveles que describen algo observable en el trabajo (no adjetivos sueltos) y se muestra al estudiante antes de entregar? ¿Algún criterio evalúa el aporte propio?"
+  extracto: ["modulos[assign,forum,workshop].nombre", "modulos[assign,forum,workshop].rubrica", "modulos[assign,forum,workshop].calificacion"]
+
+- id: S3-05
+  nombre: Retroalimentación habilitada
+  sesion: 3
+  nivel: esencial
+  tipo: juicio
+  donde: "Tarea › Tipos de retroalimentación"
+  que_comprobar: "Comentarios de retroalimentación activos (y Anotar PDF si se entrega PDF)"
+  pregunta: "¿Cada Tarea tiene activos los comentarios de retroalimentación (y Anotar PDF cuando se entrega en PDF)?"
+  extracto: ["modulos[assign].nombre", "modulos[assign].ajustes"]
+
+- id: S3-06
+  nombre: Entrega por grupo y flujo de calificación
+  sesion: 3
+  nivel: recomendado
+  tipo: juicio
+  donde: "Tarea › Configuración de entrega por grupo y Calificación"
+  que_comprobar: "Entrega por grupo en trabajos de equipo; workflow de calificaciones cuando hay varios evaluadores"
+  pregunta: "¿Las tareas de equipo usan entrega por grupo y, cuando corresponde, el flujo de trabajo de calificaciones?"
+  extracto: ["modulos[assign].nombre", "modulos[assign].ajustes", "modulos[assign].descripcion_texto"]
+
+# ---------------------------------------------------------------- Sesión 4
+- id: S4-01
+  nombre: Banco organizado por categorías
+  sesion: 4
+  nivel: esencial
+  tipo: automatico
+  donde: "Banco de preguntas › Categorías"
+  que_comprobar: "Al menos dos categorías propias (una por unidad o tema), no todo en «Por defecto»"
+  verificacion: {primitiva: banco_con_categorias, params: {minimo: 2}}
+
+- id: S4-02
+  nombre: Variedad y cantidad de preguntas
+  sesion: 4
+  nivel: esencial
+  tipo: juicio
+  donde: "Banco de preguntas"
+  que_comprobar: "15 o más preguntas de 3 o más tipos"
+  pregunta: "¿El banco y los cuestionarios suman 15 o más preguntas de al menos 3 tipos?"
+  extracto: [banco, "modulos[quiz].nombre", "modulos[quiz].cuestionario"]
+
+- id: S4-03
+  nombre: Cuestionario con retroalimentación global
+  sesion: 4
+  nivel: esencial
+  tipo: automatico
+  donde: "Cuestionario › Retroalimentación global"
+  que_comprobar: "Mensajes por rango de calificación que dicen qué hacer después"
+  verificacion: {primitiva: cuestionarios_con_retroalimentacion, params: {}}
+
+- id: S4-04
+  nombre: Preguntas aleatorias
+  sesion: 4
+  nivel: esencial
+  tipo: juicio
+  donde: "Cuestionario › Preguntas"
+  que_comprobar: "Usa preguntas aleatorias de una categoría"
+  pregunta: "¿Los cuestionarios usan preguntas aleatorias tomadas de una categoría del banco?"
+  extracto: ["modulos[quiz].nombre", "modulos[quiz].cuestionario"]
+
+- id: S4-05
+  nombre: Ajustes según el uso del cuestionario
+  sesion: 4
+  nivel: esencial
+  tipo: juicio
+  donde: "Ajustes del cuestionario"
+  que_comprobar: "Comportamiento, intentos, tiempo, opciones de revisión y calificación máxima coherentes con Diagnóstico (máx. 0), Práctica o Evaluación (peso de la unidad)"
+  pregunta: "Identifique si cada cuestionario es diagnóstico, de práctica o de evaluación por su nombre y consigna, y diga si comportamiento, intentos, tiempo, opciones de revisión y calificación máxima corresponden a ese uso."
+  extracto: ["modulos[quiz].nombre", "modulos[quiz].descripcion_texto", "modulos[quiz].ajustes", "modulos[quiz].cuestionario", "modulos[quiz].calificacion"]
+
+- id: S4-06
+  nombre: Seguridad de la evaluación
+  sesion: 4
+  nivel: recomendado
+  tipo: juicio
+  donde: "Cuestionario › Restricciones extra"
+  que_comprobar: "En evaluaciones sumativas: preguntas y respuestas aleatorias; contraseña o Safe Exam Browser si es presencial"
+  pregunta: "¿Los cuestionarios de evaluación barajan preguntas y respuestas y, si son presenciales, usan contraseña o Safe Exam Browser?"
+  extracto: ["modulos[quiz].nombre", "modulos[quiz].ajustes", "modulos[quiz].cuestionario"]
+
+- id: S4-07
+  nombre: Lección ramificada
+  sesion: 4
+  nivel: recomendado
+  tipo: juicio
+  donde: "Lección › Editar"
+  que_comprobar: "Al menos dos decisiones que llevan a páginas distintas y una página de error que regresa a la decisión"
+  pregunta: "Si hay Lección: ¿tiene al menos dos decisiones con saltos a páginas distintas y una página de error que regresa? Si no hay Lección, responda no_aplica."
+  extracto: ["modulos[lesson].nombre", "modulos[lesson].ajustes", "modulos[lesson].leccion"]
+
+- id: S4-08
+  nombre: Retroalimentación por pregunta
+  sesion: 4
+  nivel: esencial
+  tipo: juicio
+  donde: "Formulario de cada pregunta"
+  que_comprobar: "Retroalimentación general y por opción; información para evaluadores en ensayos"
+  pregunta: "La herramienta no abre cada pregunta. Si el extracto no lo permite verificar, responda no_verificable e indique al docente cómo revisarlo en el banco."
+  extracto: [banco, "modulos[quiz].cuestionario"]
+
+# ---------------------------------------------------------------- Sesión 5
+- id: S5-01
+  nombre: Libro con una categoría por componente
+  sesion: 5
+  nivel: esencial
+  tipo: automatico
+  donde: "Calificaciones › Configuración Calificaciones"
+  que_comprobar: "Al menos dos categorías que corresponden a los componentes del plan"
+  verificacion: {primitiva: libro_con_categorias, params: {minimo: 2}}
+
+- id: S5-02
+  nombre: Libro alineado con el plan de evaluación
+  sesion: 5
+  nivel: esencial
+  tipo: juicio
+  donde: "Calificaciones › Configuración Calificaciones"
+  que_comprobar: "Cálculo total adecuado (Suma o Media ponderada); pesos iguales al plan; total del curso 100; nada fuera de categoría sumando; aprobación 70"
+  pregunta: "Compare el libro con el plan de evaluación (criterio S1-17): ¿el cálculo, los pesos, el total 100 y la calificación para aprobar 70 coinciden? ¿Hay ítems sumando fuera de las categorías del plan (por ejemplo, un SCORM con peso)?"
+  extracto: [libro, "modulos[assign,forum,quiz,workshop,lesson,scorm,h5pactivity].nombre", "modulos[assign,forum,quiz,workshop,lesson,scorm,h5pactivity].calificacion"]
+
+- id: S5-03
+  nombre: Cada actividad calificable en su categoría
+  sesion: 5
+  nivel: esencial
+  tipo: juicio
+  donde: "Ajustes de cada actividad › Calificación › Categoría"
+  que_comprobar: "Foros, Tareas, Talleres y Cuestionarios calificables tienen categoría de calificaciones"
+  pregunta: "¿Cada actividad calificable tiene asignada una categoría de calificaciones del libro?"
+  extracto: ["modulos[assign,forum,quiz,workshop,lesson].nombre", "modulos[assign,forum,quiz,workshop,lesson].calificacion"]
+
+- id: S5-04
+  nombre: Recursos que nadie abre
+  sesion: 5
+  nivel: recomendado
+  tipo: juicio
+  donde: "Informes › Actividad del curso (cifras agregadas, sin nombres)"
+  que_comprobar: "Recursos y actividades con pocas o ninguna vista"
+  pregunta: "Con las cifras agregadas de Actividad del curso: ¿qué recursos o actividades visibles tienen muy pocas vistas o ninguna? Si el curso no tiene estudiantes, responda no_aplica."
+  extracto: [actividad_curso]

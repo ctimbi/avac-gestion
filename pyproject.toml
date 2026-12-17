@@ -1,0 +1,67 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "avac-diag"
+# Single source: __version__ in src/avac_diag/__init__.py (tests/test_version.py checks the manifests).
+dynamic = ["version"]
+description = "Diagnóstico de aulas del AVAC (Moodle 4.5, UPS) con los criterios del curso de uso avanzado con IA."
+readme = "docs/CLI.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+# Upper bounds: the next major (minor for pdfplumber 0.x) is untested. uv.lock pins the tested set.
+dependencies = [
+  "playwright>=1.45,<2",
+  "pyyaml>=6.0,<7",
+  "pdfplumber>=0.11,<0.12",
+  "beautifulsoup4>=4.12,<5",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8,<10",
+  "ruff>=0.8",
+  "mypy>=1.13",
+]
+
+[project.scripts]
+avac-diag = "avac_diag.cli:main"
+
+[tool.hatch.version]
+path = "src/avac_diag/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/avac_diag"]
+
+# Copies criterios/criterios.yaml into the package (avac_diag/data/) at build time.
+[tool.hatch.build.targets.wheel.hooks.custom]
+path = "hatch_build.py"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["avac_diag", "conftest", "fpdf_min"]
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src"]
+check_untyped_defs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+
+[[tool.mypy.overrides]]
+module = ["yaml", "yaml.*", "pdfplumber", "pdfplumber.*"]
+ignore_missing_imports = true
