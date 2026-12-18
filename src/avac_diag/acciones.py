@@ -1,4 +1,4 @@
-"""What each CLI command does: read the course, extract the learning outcomes, evaluate.
+"""What each CLI command does: read the course, extract the learning outcomes, evaluate, write the report.
 
 The CLI (cli.py) only parses arguments, calls one of these functions, prints the
 lines it returns and maps errors to exit codes. Errors meant for the user are
@@ -212,6 +212,34 @@ def evaluar_carpeta(carpeta_txt: str, criterios: str | None = None, mis_criterio
     destino = carpeta / "evaluacion.json"
     escribir_json_privado(destino, resultado)
     return ResultadoEvaluacion(resultado, destino, mis_ruta)
+
+
+# ---------------------------------------------------------------- informe
+
+
+@dataclass
+class InformeEscrito:
+    archivos: list[Path]
+
+    def mensajes(self) -> list[str]:
+        return ["Informe del diagnóstico escrito en:", *(f"- {ruta}" for ruta in self.archivos)]
+
+
+def escribir_informe(carpeta_txt: str) -> InformeEscrito:
+    """<carpeta>/diagnostico.json → diagnostico.md and diagnostico.html."""
+    from avac_diag import informe
+
+    ruta = Path(carpeta_txt)
+    carpeta = ruta.parent if ruta.is_file() else ruta
+    archivo = carpeta / "diagnostico.json"
+    if not archivo.is_file():
+        raise ErrorUsuario(f"No existe {archivo}. La IA lo escribe al final del diagnóstico "
+                           "(skill diagnosticar-aula); después se ejecuta: avac-diag informe <carpeta>")
+    documento = informe.construir(informe.cargar(leer_json(archivo)))
+    md, html = carpeta / "diagnostico.md", carpeta / "diagnostico.html"
+    escribir_privado(md, informe.a_markdown(documento))
+    escribir_privado(html, informe.a_html(documento))
+    return InformeEscrito([md, html])
 
 
 # ---------------------------------------------------------------- plantilla-criterios

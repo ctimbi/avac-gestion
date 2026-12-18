@@ -72,9 +72,10 @@ Use como carpeta de trabajo `diagnostico-aula-<id>/` en el directorio actual.
 avac-diag leer <url-del-curso> --salida diagnostico-aula-<id>
 ```
 
-- Como `login`, ejecútelo **fuera del sandbox** (en Codex, pida permisos elevados) y espere a que termine en el mismo turno: necesita conectarse al AVAC y tarda unos minutos. Dentro del sandbox falla con «Sin conexión con el AVAC».
+- **Antes de ejecutarlo, avise al docente:** «Ahora leo el aula página por página. Tarda unos 3 minutos (más si el aula es grande); mientras tanto no verá cambios aquí. Si despliega el comando en curso, verá el avance, por ejemplo [15/47].»
+- Como `login`, ejecútelo **fuera del sandbox** (en Codex, pida permisos elevados) y espere a que termine en el mismo turno: necesita conectarse al AVAC. Dentro del sandbox falla con «Sin conexión con el AVAC».
 - Si `leer` falla por sesión vencida, vuelva al paso 3.
-- Revise `avisos` en `aula.json`: son las páginas que no se pudieron leer, y se mencionan en el informe.
+- Revise `avisos` en `aula.json`: son las páginas que no se pudieron leer. Cópielos, en lenguaje claro, en `avisos` de `diagnostico.json` (paso 9) para que aparezcan en el informe.
 
 `leer` también busca el **plan analítico**: primero en el bloque «Documentos Académicos» del aula (el enlace «Programa Analítico de la asignatura»); si el aula no tiene ese bloque, en un archivo con un nombre como «Plan analítico», «Programa analítico», «Sílabo» o «Syllabus»; o un archivo de la sección General que tenga «Resultados de aprendizaje») y lo guarda como `plan_analitico.<ext>`. Revise `plan_analitico.estado` en `aula.json`:
 
@@ -128,7 +129,7 @@ avac-diag evaluar diagnostico-aula-<id> --mis-criterios mis-criterios.md # con c
 - Si la salida dice «Criterios propios del docente: … (de …)» y usted no pasó `--mis-criterios`, se usó el archivo personal del docente. No lo abra: los criterios cargados están en `evaluacion.json` (`origen: "propio"`). Dígale al docente cuáles se agregaron y cuáles se desactivaron. Si no quiere usarlos, ejecute de nuevo con `--sin-mis-criterios`.
 - `desactivados` (en `evaluacion.json`) lista los criterios que el docente decidió no usar: ya no están en los resultados ni en los conteos. Los códigos de «No usar» que no existen aparecen en `avisos`; menciónelos al docente.
 
-Cada resultado trae un `estado`: `cumple`, `parcial`, `no_cumple`, `no_aplica` o `no_verificable`. Un criterio `no_verificable` (❔) **no se pudo comprobar automáticamente**: la página que necesita no se pudo leer o cambió de formato (su evidencia empieza con «No se pudo leer…»). No lo cuente como cumplido ni como incumplido. En el informe diga que el docente debe revisarlo a mano y cómo hacerlo, con su `donde` y su `que_comprobar`. `resumen.no_verificable` dice cuántos hay.
+Cada resultado trae un `estado`: `cumple`, `parcial`, `no_cumple`, `no_aplica` o `no_verificable`. Un criterio `no_verificable` (❔) **no se pudo comprobar automáticamente**: la página que necesita no se pudo leer o cambió de formato (su evidencia empieza con «No se pudo leer…»). No lo cuente como cumplido ni como incumplido. El informe lo lista en «Para revisar a mano», con su `donde` y su `que_comprobar`. `resumen.no_verificable` dice cuántos hay.
 
 ### 7. Resolver los criterios de juicio
 
@@ -144,6 +145,7 @@ Abra `evaluacion.json`. Para cada elemento de `pendientes_juicio`, uno a la vez:
 - Si el extracto trae `_recortado`, los textos largos (por ejemplo, consignas) se acortaron para que quepan. Juzgue con lo que hay; si lo que falta decide el estado, busque solo ese elemento en `aula.json` (por su `cmid`).
 - Asigne un `estado`: `cumple`, `parcial`, `no_cumple`, `no_aplica` o `no_verificable`.
 - Escriba de 1 a 3 líneas de `evidencia` que nombren la sección o el elemento («Unidad 2: la Tarea "Informe" no dice qué entregar»).
+- Escriba la evidencia en el lenguaje del AVAC, como lo ve el docente: nombres de actividades, secciones y ajustes («Tarea», «Cuestionario», «Rúbrica», «Suscripción forzosa», «Modo de grupo: No hay grupos»). Nunca use términos internos: `cmid`, `forcesubscribe`, `groupmode`, `assign`, `quiz`, `rubric`, «extracto», ni nombres de campos JSON.
 
 Los criterios propios del docente (`origen: "propio"`, P-01, P-02…) se resuelven igual, con su archivo de evidencia. Su `pregunta` la escribió el docente: respóndala solo con la evidencia del extracto. Si la evidencia no alcanza, el estado es `no_verificable`.
 
@@ -170,9 +172,7 @@ Siga `alineamiento.descripcion` de `evaluacion.json`. Todo lo necesario está en
 
 ### 9. Escribir el diagnóstico
 
-En la carpeta de trabajo escriba dos archivos.
-
-**`diagnostico.json`**, para la skill `recomendar-mejoras`:
+Escriba **solo** `diagnostico.json` en la carpeta de trabajo. El informe para el docente lo genera la herramienta, siempre con el mismo formato.
 
 ```json
 {
@@ -183,7 +183,8 @@ En la carpeta de trabajo escriba dos archivos.
                   "nivel": "esencial", "tipo": "automatico|juicio", "estado": "", "evidencia": [""], "donde": "",
                   "que_comprobar": ""}],
   "desactivados": [{"id": "S4-07", "nombre": ""}],
-  "alineamiento": {"fuente_ra": "aula: <nombre del recurso o del bloque> | archivo del docente | sin RA",
+  "hallazgos": [{"texto": "", "criterios": ["S1-14"]}],
+  "alineamiento": {"fuente_ra": "aula: <nombre del recurso o del bloque> | archivo del docente: <nombre> | sin RA",
                    "ra": [{"id": "RA1", "texto": ""}],
                    "unidades": [{"unidad": "", "ra": "RA1", "logro": "", "contenidos": [""]}],
                    "matriz": [{"ra": "RA1", "actividades": [""], "peso": ""}],
@@ -194,17 +195,20 @@ En la carpeta de trabajo escriba dos archivos.
 }
 ```
 
-**`diagnostico.md`**, para el docente:
+- `resultados` incluye todos los criterios: los automáticos de `evaluacion.json`, copiados tal como vienen (con su `evidencia` completa), y los de juicio que usted resolvió.
+- `hallazgos`: de 3 a 5 hallazgos, los más importantes para el docente, priorizando los criterios esenciales que no se cumplen. Cada uno es una frase en lenguaje claro, sin términos técnicos, sin nombres de campos y sin la palabra «extracto», con los códigos de los criterios en que se apoya. Si lo omite, el informe toma los criterios esenciales que no se cumplen.
+- Use en todos los textos el lenguaje del AVAC (regla del paso 7).
 
-1. **Resumen.** Cuántos criterios cumple, cuántos parcialmente, cuántos no cumple y cuántos no se pudieron verificar, separando los esenciales de los recomendados (y diciendo cuántos son criterios propios del docente). Después, los 3 a 5 hallazgos más importantes, en lenguaje claro.
-2. **Resultados por área.** Una tabla por área (`area_nombre`, por ejemplo «Diseño del aula») con las columnas Criterio | Nivel | Estado | Evidencia. Use ✅ cumple, 🟡 parcial, ❌ no cumple, ➖ no aplica y ❔ no verificable.
-   - La celda de evidencia es corta: una o dos frases. Si la evidencia es una lista de elementos, escriba el conteo y como máximo tres ejemplos, por ejemplo: `0 de 37 elementos tienen condición de finalización; por ejemplo, «Avisos», «Diapositivas - Kubernetes» y «Examen Remedial».` La lista completa ya queda en `diagnostico.json`.
-   - Si hay criterios propios, van en su propio bloque, «Criterios propios del docente», con la misma tabla; marque cada uno como «criterio propio».
-   - Si el docente desactivó criterios, una línea breve: «No se usaron por decisión del docente: S2-05 (nombre), S4-07 (nombre).»
-3. **Alineamiento con los resultados de aprendizaje.** De dónde salieron los RA (el bloque «Documentos Académicos», otro documento del aula o el archivo que entregó el docente), la tabla RA → actividades → peso, la tabla **Actividad | Unidad | RA | ¿Alineada? | Por qué** (✅ sí, 🟡 parcial, ❌ no, ❔ no verificable) y la lista de problemas.
-4. **Lo que no se pudo revisar.** Los avisos y los criterios `no_verificable` (automáticos o de juicio): no se pudieron comprobar automáticamente; para cada uno, diga dónde revisarlo a mano (`donde`) y qué mirar (`que_comprobar`).
-5. **Privacidad.** Una línea: «Este diagnóstico se hizo con la configuración del aula; no se leyeron datos de estudiantes.»
+Luego genere el informe:
+
+```bash
+avac-diag informe diagnostico-aula-<id>
+```
+
+- Escribe `diagnostico.md` y `diagnostico.html` en la carpeta de trabajo. No necesita conexión ni permisos elevados.
+- Si termina con «diagnostico.json no tiene el formato esperado», corrija lo que indica y vuelva a ejecutarlo.
+- No escriba `diagnostico.md` usted mismo ni lo edite después: si algo debe cambiar, corrija `diagnostico.json` y vuelva a ejecutar `avac-diag informe`.
 
 ### 10. Cerrar
 
-Diga dónde quedaron los archivos y ofrezca el siguiente paso: «¿Quiere que prepare las recomendaciones de mejora?». Ese paso usa la skill `recomendar-mejoras`.
+Diga dónde quedaron los dos archivos del informe: `diagnostico.html` (recomendado: se abre en el navegador y se puede imprimir o guardar como PDF) y `diagnostico.md`. Resuma en dos o tres frases los hallazgos prioritarios y ofrezca el siguiente paso: «¿Quiere que prepare las recomendaciones de mejora?». Ese paso usa la skill `recomendar-mejoras`.

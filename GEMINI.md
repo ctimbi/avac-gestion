@@ -2,7 +2,7 @@
 
 Esta extensión diagnostica el diseño de un aula del AVAC (Moodle de la UPS) y propone mejoras. Tiene dos skills:
 
-- `diagnosticar-aula`: lee el aula con la herramienta `avac-diag` y produce `diagnostico.md`.
+- `diagnosticar-aula`: lee el aula con la herramienta `avac-diag`, escribe `diagnostico.json` y genera el informe con `avac-diag informe` (`diagnostico.html` y `diagnostico.md`).
 - `recomendar-mejoras`: a partir del diagnóstico produce `recomendaciones.md`.
 
 Estados de un criterio: `cumple`, `parcial`, `no_cumple`, `no_aplica` y `no_verificable`. `no_verificable` significa que no se pudo comprobar automáticamente (la página no se pudo leer o cambió de formato): dígale al docente que lo revise a mano; no lo cuente como incumplido.

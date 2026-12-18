@@ -17,6 +17,7 @@ from avac_diag.moodle_selectores import (
     SEL_BOTON_SSO,
     SEL_FORMULARIO_LOGIN_JS,
 )
+from avac_diag.navegador import motivo_fallo_navegador
 from avac_diag.privacy import resumen_error
 
 if TYPE_CHECKING:
@@ -40,14 +41,6 @@ def _sesion_lista(pagina: Page, instancia: str) -> bool:
         return bool(pagina.evaluate(_JS_SESION))
     except Exception:  # noqa: BLE001 - page may be navigating
         return False
-
-
-def _motivo_fallo_navegador(detalle: str) -> str:
-    """Explain why the sign-in browser could not start, with the fix."""
-    if "EPERM" in detalle or "operation not permitted" in detalle.lower():
-        return ("No se pudo abrir la ventana: el sistema no dio permiso. Si un asistente de IA ejecuta "
-                "este comando, debe hacerlo fuera del sandbox (con permisos elevados).")
-    return "No se pudo abrir Chromium. Ejecute: avac-diag instalar-navegador"
 
 
 def _esperar(contexto: Any, segundos: float) -> None:
@@ -136,7 +129,7 @@ def iniciar_sesion(instancia: str, espera_s: int = ESPERA_MAXIMA_S) -> Path:
         try:
             navegador = pw.chromium.launch(headless=False)
         except PlaywrightError as exc:
-            raise ErrorUsuario(f"{_motivo_fallo_navegador(str(exc))}\nDetalle: {resumen_error(exc)}") from exc
+            raise ErrorUsuario(f"{motivo_fallo_navegador(str(exc))}\nDetalle: {resumen_error(exc)}") from exc
         try:
             contexto = navegador.new_context()
             _abrir_inicio_sesion(contexto.new_page(), instancia)

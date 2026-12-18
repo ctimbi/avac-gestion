@@ -1,6 +1,7 @@
 """The sign-in wait loop must let Playwright process events (sync API)."""
 
 from avac_diag import login
+from avac_diag.navegador import motivo_fallo_navegador
 
 
 class _Pagina:
@@ -34,11 +35,11 @@ def test_esperar_sin_paginas_duerme(monkeypatch):
 
 
 def test_fallo_por_sandbox_no_sugiere_reinstalar():
-    motivo = login._motivo_fallo_navegador("EPERM: operation not permitted, mkdtemp '/var/x'")
+    motivo = motivo_fallo_navegador("EPERM: operation not permitted, mkdtemp '/var/x'")
     assert "sandbox" in motivo
     assert "instalar-navegador" not in motivo
 
 
 def test_fallo_sin_navegador_sugiere_instalarlo():
-    motivo = login._motivo_fallo_navegador("Executable doesn't exist at /x/chrome")
+    motivo = motivo_fallo_navegador("Executable doesn't exist at /x/chrome")
     assert "instalar-navegador" in motivo

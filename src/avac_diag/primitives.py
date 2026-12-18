@@ -12,6 +12,7 @@ from typing import Any
 
 from avac_diag.html_utils import normalizar
 from avac_diag.tipos import Aula, Modulo, Seccion
+from avac_diag.vocabulario import lista_o, nombre_metodo, nombre_tipo
 
 # Module types that never carry completion/description requirements by default.
 _NO_CONTENIDO = {"label", "subsection", "qbank"}
@@ -105,7 +106,7 @@ def _nombre_seccion(s: Seccion) -> str:
 
 
 def _nombre_modulo(s: Seccion, m: Modulo) -> str:
-    return f"«{m.get('nombre')}» ({m.get('tipo')}, sección {s.get('numero')})"
+    return f"«{m.get('nombre')}» ({nombre_tipo(m.get('tipo'))}, sección {s.get('numero')})"
 
 
 def _medir_modulos(aula: Aula, tipos: list[str] | None, prueba: Callable[[Modulo], bool], etiqueta_fallo: str,
@@ -222,6 +223,7 @@ def calificables_con_metodo(aula: Aula, metodos: list[str], tipos: list[str] | N
                             incluir_ocultos: bool = False) -> Medicion:
     aplicables = cumplen = 0
     evidencia = []
+    esperados = lista_o(nombre_metodo(x) for x in metodos)
     for s, m in _modulos(aula, tipos, incluir_ocultos):
         cal = m.get("calificacion")
         if cal is None or not es_calificable(m):
@@ -230,19 +232,21 @@ def calificables_con_metodo(aula: Aula, metodos: list[str], tipos: list[str] | N
         if cal.get("metodo") in metodos:
             cumplen += 1
         else:
-            evidencia.append(f"Método «{cal.get('metodo')}» en lugar de {' o '.join(metodos)}: {_nombre_modulo(s, m)}")
+            actual = nombre_metodo(cal.get("metodo")) or "otro método"
+            evidencia.append(f"Usa {actual} en lugar de {esperados}: {_nombre_modulo(s, m)}")
     if aplicables == 0:
-        evidencia.append(f"No hay actividades calificables de tipo {', '.join(tipos or ['cualquiera'])}")
+        evidencia.append("No hay actividades calificables"
+                         + (f" de tipo {lista_o(nombre_tipo(t) for t in tipos)}" if tipos else ""))
     return Medicion(aplicables, cumplen, evidencia,
-                    f"{cumplen} de {aplicables} actividades calificables usan {' o '.join(metodos)}")
+                    f"{cumplen} de {aplicables} actividades calificables usan {esperados}")
 
 
 @primitiva
 def existe_modulo(aula: Aula, tipos: list[str], minimo: int = 1, incluir_ocultos: bool = False) -> Medicion:
     n = len(list(_modulos(aula, tipos, incluir_ocultos)))
-    lista = ", ".join(tipos)
-    return _medir_minimo(n, minimo, [f"Se encontraron {n} de {max(1, int(minimo))} ({lista})"],
-                         f"{n} elemento(s) de tipo {lista}")
+    lista = lista_o(nombre_tipo(t) for t in tipos)
+    return _medir_minimo(n, minimo, [f"Se esperaba al menos {max(1, int(minimo))} ({lista}) y hay {n}"],
+                         f"Elementos de tipo {lista} en el aula: {n}")
 
 
 @primitiva

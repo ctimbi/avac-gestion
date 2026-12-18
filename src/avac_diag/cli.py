@@ -83,6 +83,12 @@ def cmd_evaluar(args: argparse.Namespace) -> int:
                                      args.sin_mis_criterios).mensajes())
 
 
+def cmd_informe(args: argparse.Namespace) -> int:
+    from avac_diag.acciones import escribir_informe
+
+    return _imprimir(escribir_informe(args.carpeta).mensajes())
+
+
 def cmd_plantilla_criterios(args: argparse.Namespace) -> int:
     from avac_diag.acciones import escribir_plantilla
 
@@ -151,6 +157,11 @@ def construir_parser() -> argparse.ArgumentParser:
                                            "(por defecto, ~/.avac-gestion/mis-criterios.md si existe)")
     s.add_argument("--sin-mis-criterios", action="store_true", help="Evalúa solo con los criterios base")
     s.set_defaults(func=cmd_evaluar)
+
+    s = sub.add_parser("informe",
+                       help="Escribe el informe del diagnóstico (diagnostico.md y .html) desde diagnostico.json.")
+    s.add_argument("carpeta", help="Carpeta con diagnostico.json (por ejemplo diagnostico-aula-123)")
+    s.set_defaults(func=cmd_informe)
 
     s = sub.add_parser("plantilla-criterios",
                        help="Escribe una plantilla de mis-criterios.md para agregar criterios propios.")

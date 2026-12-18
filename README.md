@@ -1,6 +1,6 @@
 # avac-gestion
 
-Una herramienta para que el docente de la UPS revise el **diseño de su aula del AVAC** con ayuda de la inteligencia artificial y reciba sugerencias concretas para mejorarla. Revisa la estructura, las consignas, la finalización, las rúbricas, los cuestionarios y el libro de calificaciones, y los contrasta con los resultados de aprendizaje del programa analítico. Al final usted tiene un informe (`diagnostico.md`) y, si lo pide, un plan de mejoras con textos listos para pegar.
+Una herramienta para que el docente de la UPS revise el **diseño de su aula del AVAC** con ayuda de la inteligencia artificial y reciba sugerencias concretas para mejorarla. Revisa la estructura, las consignas, la finalización, las rúbricas, los cuestionarios y el libro de calificaciones, y los contrasta con los resultados de aprendizaje del programa analítico. Al final usted tiene un informe que se abre en el navegador (`diagnostico.html`, también en Markdown) y, si lo pide, un plan de mejoras con textos listos para pegar.
 
 **Lo que nunca hace:**
 
@@ -30,7 +30,7 @@ En la pestaña Code de Claude (o en Codex), en su carpeta de diagnósticos, escr
 1. Se abre una ventana nueva del navegador, «Google Chrome for Testing»: **inicie sesión ahí** con su cuenta institucional (no en su navegador habitual). La herramienta continúa sola.
 2. La IA descarga el plan analítico del aula (del bloque «Documentos Académicos» o de un archivo publicado) y toma los resultados de aprendizaje, y los contenidos y logros de cada unidad. Solo si no lo encuentra, le pide el PDF o el texto.
 3. Revisa si cada actividad calificable corresponde a los contenidos, al logro y al resultado de aprendizaje de su unidad.
-4. Lea `diagnostico-aula-123/diagnostico.md`. Cada criterio sale como cumple, parcial, no cumple, no aplica o **no verificable** (no se pudo comprobar automáticamente: el informe le dice dónde revisarlo a mano).
+4. Abra `diagnostico-aula-123/diagnostico.html` en el navegador (también queda en `diagnostico.md`; desde el navegador puede imprimirlo o guardarlo como PDF). Empieza con un resumen por área y los hallazgos prioritarios. Cada criterio sale como cumple, parcial, no cumple, no aplica o **no verificable** (no se pudo comprobar automáticamente: el informe le dice dónde revisarlo a mano).
 5. Pida las mejoras:
 
    > Recomiéndame mejoras para mi aula

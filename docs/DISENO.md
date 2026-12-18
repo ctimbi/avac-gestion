@@ -38,6 +38,7 @@ En la app de escritorio no hay forma documentada de agregar un marketplace de Gi
 | `avac-diag leer <url-curso> [--salida DIR] [--sin-plan]` | Lee el aula en modo headless con la sesión guardada y descarga el plan analítico del aula | `DIR/aula.json`, `DIR/plan_analitico.<ext>` |
 | `avac-diag ra [archivo.pdf\|.docx\|.txt\|.md] [--salida DIR]` | Extrae los resultados de aprendizaje; sin archivo, usa el plan analítico que descargó `leer` en `DIR` | `DIR/ra.json` |
 | `avac-diag evaluar DIR [--mis-criterios RUTA]` | Aplica los criterios automáticos de `criterios.yaml` a `aula.json` (+`ra.json`); agrega los criterios propios del docente y quita los de «No usar» | `DIR/evaluacion.json`, `DIR/juicio/<id>.json` (cada uno de unos 12 000 caracteres como máximo: los textos largos se recortan y el extracto se marca con `_recortado`), `DIR/juicio/alineamiento.json` (RA, unidades del programa y cada actividad calificable con su consigna) |
+| `avac-diag informe DIR` | Genera el informe del docente a partir de `diagnostico.json`, que escribe la IA | `DIR/diagnostico.md`, `DIR/diagnostico.html` |
 | `avac-diag plantilla-criterios [RUTA] [--forzar]` | Escribe una plantilla comentada de `mis-criterios.md` | `~/.avac-gestion/mis-criterios.md` (0600) |
 | `avac-diag instalar-skills` / `desinstalar-skills` | Copia o quita las skills en la carpeta personal de Claude y de Codex; solo toca las carpetas que creó (marca `.avac-diag-instalado`) | `~/.claude/skills/<skill>/`, `~/.agents/skills/<skill>/` |
 
@@ -119,9 +120,15 @@ Cada resultado y pendiente lleva `origen`: `base` (de `criterios.yaml`) o `propi
 
 `no_verificable`: el criterio no se pudo comprobar automáticamente porque la página que necesita no se pudo leer o cambió de formato (evidencia «No se pudo leer…»). No es un incumplimiento: el informe pide revisarlo a mano. `no_aplica` queda para lo que no hay que medir.
 
+La evidencia automática usa los nombres del AVAC, no los internos de Moodle: «Tarea», «Cuestionario», «rúbrica», «guía de evaluación» (la tabla está en `src/avac_diag/vocabulario.py`).
+
+### Informe del docente
+
+La IA resuelve los criterios de juicio y escribe solo `diagnostico.json` (con hasta cinco `hallazgos` en lenguaje claro). `avac-diag informe` lo convierte en `diagnostico.md` y `diagnostico.html` (autocontenido y listo para imprimir en A4; desde el navegador se guarda como PDF). Así el informe tiene el mismo formato con Claude, Codex o Gemini, y la evidencia larga se resume igual en todos: el conteo, el motivo y como máximo tres ejemplos («y 34 más»); la lista completa queda en `diagnostico.json`. Orden: resumen por área, hallazgos prioritarios, resultados por área (de lo más grave a lo cumplido; esenciales antes que recomendados), alineamiento con los RA, lista para revisar a mano y privacidad. Antes de escribir, todo texto pasa por el filtro de privacidad.
+
 ## Skills
 
-- **diagnosticar-aula:** `verificar` → `login` (si hace falta) → `leer` (descarga el plan analítico) → `ra` (sin archivo; pide el plan al docente solo si el aula no lo tiene o no trae RA) → ofrece criterios propios (la IA escribe `mis-criterios.md` con lo que el docente describe y se lo muestra) → `evaluar` → la IA resuelve `pendientes_juicio` y arma la matriz RA × actividades. Escribe `diagnostico.md` y `diagnostico.json` en `diagnostico-aula-<id>/`.
+- **diagnosticar-aula:** `verificar` → `login` (si hace falta) → `leer` (descarga el plan analítico) → `ra` (sin archivo; pide el plan al docente solo si el aula no lo tiene o no trae RA) → ofrece criterios propios (la IA escribe `mis-criterios.md` con lo que el docente describe y se lo muestra) → `evaluar` → la IA resuelve `pendientes_juicio` y arma la matriz RA × actividades. Escribe `diagnostico.json` en `diagnostico-aula-<id>/` y ejecuta `avac-diag informe`, que genera `diagnostico.md` y `diagnostico.html`.
 - **recomendar-mejoras:** lee `diagnostico.json` y escribe `recomendaciones.md`. Prioriza lo esencial. Cada recomendación dice qué cambiar, por qué (criterio y RA), dónde en el AVAC y a qué área de los lineamientos pertenece (o «criterio propio del docente»). Cuando corresponde, propone un texto listo para pegar. No aplica cambios.
 
 ## Ciclo de mejora

@@ -206,8 +206,8 @@ criterios:
   area: 1
   nivel: esencial
   tipo: juicio
-  donde: "HTML de resúmenes, descripciones y páginas"
-  que_comprobar: "Encabezados reales (h4/h5), texto alternativo en imágenes, enlaces descriptivos (no «clic aquí»), tablas con fila de encabezado"
+  donde: "Editor de texto de resúmenes, descripciones y páginas"
+  que_comprobar: "Encabezados con los estilos de encabezado del editor (no texto grande ni negrita), texto alternativo en imágenes, enlaces descriptivos (no «clic aquí»), tablas con fila de encabezado"
   pregunta: "Revise el HTML: ¿usa encabezados h4/h5 en lugar de texto grande o negrita, tiene alt en las imágenes informativas, evita «clic aquí» y las tablas de datos tienen <th>? Cite los elementos que fallan."
   extracto: [secciones.nombre, secciones.resumen_html, modulos.nombre, modulos.descripcion_html]
 
@@ -376,7 +376,7 @@ criterios:
   nivel: recomendado
   tipo: juicio
   donde: "Tarea › Configuración de entrega por grupo y Calificación"
-  que_comprobar: "Entrega por grupo en trabajos de equipo; workflow de calificaciones cuando hay varios evaluadores"
+  que_comprobar: "Entrega por grupo en trabajos de equipo; flujo de trabajo de calificación cuando hay varios evaluadores"
   pregunta: "¿Las tareas de equipo usan entrega por grupo y, cuando corresponde, el flujo de trabajo de calificaciones?"
   extracto: ["modulos[assign].nombre", "modulos[assign].ajustes", "modulos[assign].descripcion_texto"]
 
