@@ -31,3 +31,14 @@ def test_esperar_sin_paginas_duerme(monkeypatch):
     monkeypatch.setattr(login.time, "sleep", dormido.append)
     login._esperar(_Contexto([]), 2)
     assert dormido == [2]
+
+
+def test_fallo_por_sandbox_no_sugiere_reinstalar():
+    motivo = login._motivo_fallo_navegador("EPERM: operation not permitted, mkdtemp '/var/x'")
+    assert "sandbox" in motivo
+    assert "instalar-navegador" not in motivo
+
+
+def test_fallo_sin_navegador_sugiere_instalarlo():
+    motivo = login._motivo_fallo_navegador("Executable doesn't exist at /x/chrome")
+    assert "instalar-navegador" in motivo

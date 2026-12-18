@@ -50,6 +50,11 @@ avac-diag login <instancia>
 
 El comando abre una ventana nueva, «Google Chrome for Testing», ya en el inicio de sesión de Microsoft, y espera hasta 10 minutos. Diga al docente: «Se abrió una ventana nueva del navegador (Google Chrome for Testing). Inicie sesión ahí con su cuenta institucional; no use su navegador habitual. La herramienta continúa sola cuando termine.»
 
+Cómo ejecutarlo:
+
+- Ejecútelo **fuera del sandbox** (en Codex, pida permisos elevados): necesita abrir una ventana y guardar la sesión en la carpeta del usuario. Dentro del sandbox la ventana no se abre.
+- Ejecútelo **en primer plano y espere a que termine en el mismo turno**, consultando su salida cada pocos segundos. No termine su respuesta mientras el comando sigue en ejecución: al terminar el turno, el comando se detiene y la ventana se cierra.
+
 Mientras espera:
 
 - El comando sigue en ejecución y escribe «Esperando el inicio de sesión…» cada minuto. Espere a que termine con «Sesión iniciada»; no lo dé por fallido antes.
