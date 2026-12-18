@@ -169,6 +169,21 @@ def _salida_utf8() -> None:
             reconfigurar(encoding="utf-8", errors="replace")
 
 
+_SENALES_SIN_CONEXION = (
+    "ENOTFOUND", "EAI_AGAIN", "ECONNREFUSED", "ENETUNREACH",
+    "ERR_NAME_NOT_RESOLVED", "ERR_INTERNET_DISCONNECTED", "ERR_NETWORK_ACCESS_DENIED",
+)
+MENSAJE_SIN_CONEXION = (
+    "Sin conexión con el AVAC. Compruebe su conexión a internet. Si un asistente de IA "
+    "ejecuta este comando, debe hacerlo fuera del sandbox (con permisos elevados)."
+)
+
+
+def _sin_conexion(detalle: str) -> bool:
+    """True when an error means the AVAC could not be reached."""
+    return any(senal in detalle for senal in _SENALES_SIN_CONEXION)
+
+
 def main(argv: list[str] | None = None) -> int:
     _salida_utf8()
     args = construir_parser().parse_args(argv)
@@ -181,7 +196,11 @@ def main(argv: list[str] | None = None) -> int:
         print("Cancelado.", file=sys.stderr)
         return 130
     except Exception as exc:  # noqa: BLE001 - no traceback: it may carry the session cookie
-        print(f"Error inesperado ({type(exc).__name__}): {resumen_error(exc)}", file=sys.stderr)
+        detalle = resumen_error(exc)
+        if _sin_conexion(detalle):
+            print(f"Error: {MENSAJE_SIN_CONEXION}\nDetalle: {detalle}", file=sys.stderr)
+        else:
+            print(f"Error inesperado ({type(exc).__name__}): {detalle}", file=sys.stderr)
         return 1
 
 

@@ -71,7 +71,8 @@ def test_main_error_inesperado_sin_traceback_ni_cookie(monkeypatch, capsys):
     monkeypatch.setattr("avac_diag.cli.cmd_verificar", falla)
     assert main(["verificar"]) == 1
     err = capsys.readouterr().err
-    assert "RuntimeError" in err and "s3cr3tvalue" not in err and "Traceback" not in err
+    # The fixture is a refused connection, so it gets the no-connection message.
+    assert "Sin conexión con el AVAC" in err and "s3cr3tvalue" not in err and "Traceback" not in err
 
 
 # ---------------------------------------------------------------- URL gate
