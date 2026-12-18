@@ -42,6 +42,20 @@ def _sesion_lista(pagina: Page, instancia: str) -> bool:
         return False
 
 
+def _esperar(contexto: Any, segundos: float) -> None:
+    """Wait while letting Playwright process browser events.
+
+    With the sync API, ``time.sleep`` blocks the event loop, so ``page.url`` and
+    ``context.pages`` stop updating and a finished sign-in is never seen.
+    """
+    paginas = list(contexto.pages)
+    if paginas:
+        with contextlib.suppress(Exception):
+            paginas[0].wait_for_timeout(segundos * 1000)
+            return
+    time.sleep(segundos)
+
+
 def _dominio_coincide(host: str, dominio: str) -> bool:
     """Cookie domain matching (RFC 6265): the cookie would be sent to `host`."""
     dominio = (dominio or "").lower().lstrip(".")
@@ -135,7 +149,7 @@ def iniciar_sesion(instancia: str, espera_s: int = ESPERA_MAXIMA_S) -> Path:
                     print(f"Esperando el inicio de sesión en la ventana «Google Chrome for Testing»… "
                           f"(quedan unos {quedan} min)", file=sys.stderr)
                     proximo_aviso += AVISO_CADA_S
-                time.sleep(2)
+                _esperar(contexto, 2)
             raise ErrorUsuario(f"Se agotó el tiempo de espera ({minutos} minutos) sin completar el inicio de sesión. "
                                f"Vuelva a ejecutar: avac-diag login {instancia}")
         except PlaywrightError as exc:
