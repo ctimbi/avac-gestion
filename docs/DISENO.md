@@ -37,7 +37,7 @@ En la app de escritorio no hay forma documentada de agregar un marketplace de Gi
 | `avac-diag login <url-instancia>` | Abre Chromium visible; el docente entra; se guarda el estado | `~/.avac-gestion/sesiones/<host>_<ruta>.json` (0600) |
 | `avac-diag leer <url-curso> [--salida DIR] [--sin-plan]` | Lee el aula en modo headless con la sesión guardada y descarga el plan analítico del aula | `DIR/aula.json`, `DIR/plan_analitico.<ext>` |
 | `avac-diag ra [archivo.pdf\|.docx\|.txt\|.md] [--salida DIR]` | Extrae los resultados de aprendizaje; sin archivo, usa el plan analítico que descargó `leer` en `DIR` | `DIR/ra.json` |
-| `avac-diag evaluar DIR [--mis-criterios RUTA]` | Aplica los criterios automáticos de `criterios.yaml` a `aula.json` (+`ra.json`); agrega los criterios propios del docente y quita los de «No usar» | `DIR/evaluacion.json`, `DIR/juicio/<id>.json` |
+| `avac-diag evaluar DIR [--mis-criterios RUTA]` | Aplica los criterios automáticos de `criterios.yaml` a `aula.json` (+`ra.json`); agrega los criterios propios del docente y quita los de «No usar» | `DIR/evaluacion.json`, `DIR/juicio/<id>.json` (cada uno de unos 12 000 caracteres como máximo: los textos largos se recortan y el extracto se marca con `_recortado`), `DIR/juicio/alineamiento.json` (RA, unidades del programa y cada actividad calificable con su consigna) |
 | `avac-diag plantilla-criterios [RUTA] [--forzar]` | Escribe una plantilla comentada de `mis-criterios.md` | `~/.avac-gestion/mis-criterios.md` (0600) |
 | `avac-diag instalar-skills` / `desinstalar-skills` | Copia o quita las skills en la carpeta personal de Claude y de Codex; solo toca las carpetas que creó (marca `.avac-diag-instalado`) | `~/.claude/skills/<skill>/`, `~/.agents/skills/<skill>/` |
 

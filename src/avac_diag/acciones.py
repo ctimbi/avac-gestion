@@ -208,6 +208,7 @@ def evaluar_carpeta(carpeta_txt: str, criterios: str | None = None, mis_criterio
     resultado = evaluar(aula, cargar_criterios(ruta), ra, mis)
     resultado["criterios_archivo"] = ruta.name
     _guardar_extractos(resultado, carpeta / "juicio")
+    _guardar_alineamiento(resultado, aula, ra, carpeta / "juicio")
     destino = carpeta / "evaluacion.json"
     escribir_json_privado(destino, resultado)
     return ResultadoEvaluacion(resultado, destino, mis_ruta)
@@ -245,6 +246,16 @@ def escribir_plantilla(ruta: str | None = None, forzar: bool = False) -> Plantil
                            "(se pierde lo que tenga).")
     escribir_privado(destino, plantilla())
     return Plantilla(destino, destino.resolve() == por_defecto.resolve())
+
+
+def _guardar_alineamiento(resultado: Evaluacion, aula: Aula, ra: dict[str, Any] | None, juicio_dir: Path) -> None:
+    """juicio/alineamiento.json: RA, units of the syllabus and each graded activity with its instructions."""
+    from avac_diag.evaluate import extracto_alineamiento
+
+    archivo = juicio_dir / "alineamiento.json"
+    datos = limpiar({"_nota": NOTA_DATOS, **extracto_alineamiento(aula, ra)})
+    escribir_privado(archivo, json.dumps(datos, ensure_ascii=False, separators=(",", ":")))
+    resultado["alineamiento"]["extracto_archivo"] = f"juicio/{archivo.name}"
 
 
 def _guardar_extractos(resultado: Evaluacion, juicio_dir: Path) -> None:

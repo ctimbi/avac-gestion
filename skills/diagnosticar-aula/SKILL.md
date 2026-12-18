@@ -132,9 +132,16 @@ Cada resultado trae un `estado`: `cumple`, `parcial`, `no_cumple`, `no_aplica` o
 
 ### 7. Resolver los criterios de juicio
 
+Este paso es largo (unos 36 criterios más el alineamiento). Hágalo completo, sin detenerse a pedir permiso para continuar:
+
+- **Trabaje por área** y, al terminar cada área, agregue sus respuestas a `juicio-respuestas.json` en la carpeta de trabajo (`[{"id": "S1-02", "estado": "", "evidencia": [""]}]`). Si la conversación se corta o se reanuda, lea ese archivo y continúe con los criterios que faltan; no repita los resueltos.
+- Si su entorno permite **subagentes**, use uno por área (y uno para el alineamiento), cada uno con sus archivos de evidencia, y reúna sus respuestas en `juicio-respuestas.json`.
+- No dé el diagnóstico por terminado hasta que `juicio-respuestas.json` tenga todos los `pendientes_juicio`.
+
 Abra `evaluacion.json`. Para cada elemento de `pendientes_juicio`, uno a la vez:
 
 - Lea su archivo de evidencia (`extracto_archivo`, por ejemplo `juicio/S1-06.json`) y responda su `pregunta` usando **solo** ese archivo. No cargue `aula.json` completo, porque es grande; consúltelo solo para un dato puntual.
+- Si el extracto trae `_recortado`, los textos largos (por ejemplo, consignas) se acortaron para que quepan. Juzgue con lo que hay; si lo que falta decide el estado, busque solo ese elemento en `aula.json` (por su `cmid`).
 - Asigne un `estado`: `cumple`, `parcial`, `no_cumple`, `no_aplica` o `no_verificable`.
 - Escriba de 1 a 3 líneas de `evidencia` que nombren la sección o el elemento («Unidad 2: la Tarea "Informe" no dice qué entregar»).
 
@@ -144,16 +151,16 @@ No reevalúe los criterios automáticos de `resultados`: ya están resueltos.
 
 ### 8. Alineamiento con los resultados de aprendizaje
 
-Siga `alineamiento.descripcion` de `evaluacion.json`:
+Siga `alineamiento.descripcion` de `evaluacion.json`. Todo lo necesario está en un solo archivo, `juicio/alineamiento.json` (`alineamiento.extracto_archivo`): los RA, las `unidades` del programa y cada actividad calificable con su sección, su peso y su `consigna`. No necesita abrir `aula.json`.
 
 - Construya la tabla **RA → actividades que lo evalúan → peso en el libro**. Use nombres de actividades y categorías del libro.
-- **Valide cada actividad calificable** (`alineamiento.actividades_calificables`) contra el programa. Si hay `alineamiento.unidades`:
+- **Valide cada actividad calificable** (`actividades` de `juicio/alineamiento.json`) contra el programa. Si hay `unidades`:
   1. Ubique la unidad de la actividad: la sección del aula en la que está o, si las actividades están juntas en otra sección, el tema de su nombre y su consigna.
   2. Compare su consigna con los `contenidos` y el `logro` de esa unidad: ¿trabaja esos contenidos y pide una evidencia de ese logro?
   3. Compare el tipo de actividad con el verbo del RA de la unidad.
   4. Decida `alineada`: `si`, `parcial`, `no` o `no_verificable` (consigna vacía o sin unidad identificable), con un motivo de una frase.
 
-  Sin `unidades`, haga la misma validación directamente contra los RA.
+  Sin `unidades`, haga la misma validación directamente contra los RA. Guarde el resultado en `juicio-respuestas.json` (`{"id": "alineamiento", "actividades": [...]}`) antes de escribir el diagnóstico.
 - Liste los problemas:
   - RA sin actividad;
   - actividades calificables sin RA;

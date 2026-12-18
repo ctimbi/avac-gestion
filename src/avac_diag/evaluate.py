@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import json
 import re
 from pathlib import Path
 from typing import Any
@@ -214,7 +215,40 @@ def construir_extracto(rutas: list[str], aula: Aula, ra: dict[str, Any] | None =
         extracto["secciones"] = _filas_secciones(aula, campos_sec)
     if campos_mod:
         extracto["modulos"] = _filas_modulos(aula, campos_mod)
-    return extracto
+    return recortar(extracto)
+
+
+# An AI reads every extract in one session: each one must fit, next to the others,
+# in its context. Long assignment instructions (5-10 KB each) repeat across many
+# extracts, so the longest texts are shortened until the extract fits the budget.
+PRESUPUESTO_EXTRACTO = 12_000  # characters of JSON (about 3,000 tokens)
+_LIMITES_TEXTO = (4000, 2500, 1500, 800, 400)
+
+
+def _tamano(datos: Any) -> int:
+    return len(json.dumps(datos, ensure_ascii=False, separators=(",", ":")))
+
+
+def _acortar(datos: Any, limite: int) -> Any:
+    if isinstance(datos, str) and len(datos) > limite:
+        return (f"{datos[:limite]} … [recortado: {len(datos) - limite} caracteres más; "
+                "el texto completo está en aula.json]")
+    if isinstance(datos, dict):
+        return {k: _acortar(v, limite) for k, v in datos.items()}
+    if isinstance(datos, list):
+        return [_acortar(v, limite) for v in datos]
+    return datos
+
+
+def recortar(extracto: dict[str, Any], presupuesto: int = PRESUPUESTO_EXTRACTO) -> dict[str, Any]:
+    """Shorten the longest texts of an extract until it fits the budget; mark it with `_recortado`."""
+    if _tamano(extracto) <= presupuesto:
+        return extracto
+    for limite in _LIMITES_TEXTO:
+        corto = _acortar(extracto, limite)
+        if _tamano(corto) <= presupuesto:
+            break
+    return {"_recortado": f"Textos largos recortados a {limite} caracteres.", **corto}
 
 
 # ---------------------------------------------------------------- alignment
@@ -231,6 +265,19 @@ def actividades_calificables(aula: Aula) -> list[dict[str, Any]]:
                     "metodo": cal.get("metodo"), "categoria": cal.get("categoria"),
                     "visible": m.get("visible", True)})
     return out
+
+
+def extracto_alineamiento(aula: Aula, ra: dict[str, Any] | None) -> dict[str, Any]:
+    """What the AI needs to check each graded activity against the syllabus, in one compact file."""
+    nombres = {s.get("numero"): s.get("nombre") for s in aula.get("secciones") or []}
+    descripciones = {m.get("cmid"): m.get("descripcion_texto") for _, m in todos_los_modulos(aula)}
+    actividades = [{**a, "seccion_nombre": nombres.get(a["seccion"]),
+                    "consigna": descripciones.get(a["cmid"]) or ""} for a in actividades_calificables(aula)]
+    return recortar({
+        "ra": (ra or {}).get("ra") or [],
+        "unidades": (ra or {}).get("unidades") or [],
+        "actividades": actividades,
+    }, presupuesto=PRESUPUESTO_EXTRACTO * 2)
 
 
 def _lista_ra(ra: dict[str, Any] | None) -> list[str]:
