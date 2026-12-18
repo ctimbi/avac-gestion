@@ -28,13 +28,14 @@ En la pestaña Code de Claude (o en Codex), en su carpeta de diagnósticos, escr
 > Diagnostica mi aula: https://avac.ups.edu.ec/posgrado2025/course/view.php?id=123
 
 1. Se abre una ventana nueva del navegador, «Google Chrome for Testing»: **inicie sesión ahí** con su cuenta institucional (no en su navegador habitual). La herramienta continúa sola.
-2. La IA busca el plan analítico publicado en el aula para tomar los resultados de aprendizaje. Solo si no lo encuentra, le pide el PDF o el texto.
-3. Lea `diagnostico-aula-123/diagnostico.md`. Cada criterio sale como cumple, parcial, no cumple, no aplica o **no verificable** (no se pudo comprobar automáticamente: el informe le dice dónde revisarlo a mano).
-4. Pida las mejoras:
+2. La IA descarga el plan analítico del aula (del bloque «Documentos Académicos» o de un archivo publicado) y toma los resultados de aprendizaje, y los contenidos y logros de cada unidad. Solo si no lo encuentra, le pide el PDF o el texto.
+3. Revisa si cada actividad calificable corresponde a los contenidos, al logro y al resultado de aprendizaje de su unidad.
+4. Lea `diagnostico-aula-123/diagnostico.md`. Cada criterio sale como cumple, parcial, no cumple, no aplica o **no verificable** (no se pudo comprobar automáticamente: el informe le dice dónde revisarlo a mano).
+5. Pida las mejoras:
 
    > Recomiéndame mejoras para mi aula
 
-5. Cuando aplique los cambios en el AVAC, vuelva a diagnosticar y pida:
+6. Cuando aplique los cambios en el AVAC, vuelva a diagnosticar y pida:
 
    > Compara mi diagnóstico inicial con el final
 

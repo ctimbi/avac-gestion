@@ -271,7 +271,7 @@ class CandidatoPlan(TypedDict):
 
 
 class ModuloPlan(TypedDict):
-    cmid: int
+    cmid: int | None  # None for the «Documentos Académicos» block
     nombre: str
     seccion: int | None
     tipo: str

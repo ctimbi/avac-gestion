@@ -125,6 +125,7 @@ def test_descarga_el_plan_del_curso(tmp_path):
                               "tipo": "resource"}
     assert (tmp_path / "plan_analitico.pdf").read_bytes() == PDF_RA
     assert [u for _, u in t.pedidas] == [
+        f"{B}/course/view.php?id={CURSO}",  # the «Documentos Académicos» block is looked at first
         f"{B}/course/modedit.php?update=5",
         f"{B}/mod/resource/view.php?id=5&redirect=1",
         f"{B}/pluginfile.php/7005/mod_resource/content/3/Plan.pdf",
@@ -198,7 +199,7 @@ def test_sin_candidatos(tmp_path):
     lector, t = _lector({})
     info = buscar_plan(lector, {"secciones": [_seccion(1, (6, "resource", "Diapositivas"))]}, tmp_path)
     assert info["estado"] == "no_encontrado" and info["candidatos"] == []
-    assert t.pedidas == []
+    assert [u for _, u in t.pedidas] == [f"{B}/course/view.php?id={CURSO}"]
 
 
 def test_ra_sin_archivo_usa_el_plan_descargado(tmp_path, capsys):

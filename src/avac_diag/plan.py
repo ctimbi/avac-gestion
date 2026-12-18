@@ -1,5 +1,8 @@
 """Find the course syllabus («plan analítico») in the course and download it.
 
+First source: the «Documentos Académicos» block of the course page, whose web
+service (block_academicdocs_get_program) returns the official syllabus PDF.
+Otherwise, the course modules:
 Only file resources (mod_resource) can be downloaded, through
 mod/resource/view.php?id=<cmid>&redirect=1, which redirects to the
 pluginfile.php URL of that module's own context. Links (url), folders and pages
@@ -8,6 +11,9 @@ with a matching name are reported as candidates, but not downloaded.
 
 from __future__ import annotations
 
+import base64
+import binascii
+import json
 import re
 import tempfile
 from dataclasses import dataclass
@@ -17,10 +23,18 @@ from urllib.parse import unquote, urljoin, urlsplit
 
 from avac_diag import moodle_selectores as sel
 from avac_diag.config import crear_carpeta_privada, escribir_privado
-from avac_diag.html_utils import atributo, contexto_id, curso_de_formulario, normalizar, region_main
-from avac_diag.privacy import Guardia, resumen_error
+from avac_diag.html_utils import (
+    atributo,
+    contexto_id,
+    curso_de_formulario,
+    docs_academicos,
+    normalizar,
+    region_main,
+    sesskey,
+)
+from avac_diag.privacy import AJAX_PROGRAMA, Guardia, resumen_error
 from avac_diag.ra import contiene_titulo_ra, leer_texto
-from avac_diag.reader import Lector, SesionExpirada
+from avac_diag.reader import Lector, PaginaNoDisponible, SesionExpirada
 from avac_diag.tipos import Aula, PlanAnalitico, Seccion
 
 NOMBRE_ARCHIVO = "plan_analitico"
@@ -143,6 +157,43 @@ def descargar_recurso(lector: Lector, cmid: int) -> tuple[bytes, str]:
     return contenido, _extension(resp.url, resp.tipo)
 
 
+NOMBRE_BLOQUE = "Programa Analítico de la asignatura (bloque Documentos Académicos)"
+
+
+def descargar_programa_bloque(lector: Lector) -> bytes | None:
+    """Syllabus PDF from the «Documentos Académicos» block, or None if the course has no such block."""
+    try:
+        html = lector.abrir(lector.url(sel.RUTA_CURSO, id=lector.guardia.curso_id))
+    except PaginaNoDisponible:
+        return None  # without the course page there is no block to look at; the modules are tried next
+    datos, clave = docs_academicos(html), sesskey(html)
+    if datos is None or clave is None:
+        return None
+    lector.guardia.docs_academicos = datos
+    cuerpo = json.dumps([{"index": 0, "methodname": AJAX_PROGRAMA,
+                          "args": {"shortname": datos[0], "email": datos[1]}}])
+    texto = lector.abrir(lector.url(sel.RUTA_AJAX, sesskey=clave, info=AJAX_PROGRAMA), "POST", cuerpo)
+    try:
+        respuesta = json.loads(texto)[0]
+    except (ValueError, IndexError, KeyError, TypeError) as exc:
+        raise ValueError("respuesta no válida del bloque") from exc
+    if not isinstance(respuesta, dict) or respuesta.get("error"):
+        detalle = (respuesta.get("exception") or {}).get("message", "") if isinstance(respuesta, dict) else ""
+        raise ValueError(f"el bloque respondió con un error{': ' + detalle if detalle else ''}")
+    datos_pdf = (respuesta.get("data") or {}).get("pdf") or ""
+    if not datos_pdf:
+        raise ValueError("el bloque no entregó el programa")
+    if len(datos_pdf) > MAX_BYTES * 4 // 3 + 4:
+        raise ValueError("el archivo es demasiado grande")
+    try:
+        contenido = base64.b64decode(datos_pdf, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise ValueError("el bloque entregó un archivo no válido") from exc
+    if not contenido.startswith(b"%PDF"):
+        raise ValueError("el bloque no entregó un PDF")
+    return contenido
+
+
 @dataclass
 class _PlanElegido:
     candidato: dict[str, Any]
@@ -167,12 +218,31 @@ def buscar_plan(lector: Lector, aula: Aula, carpeta: Path) -> PlanAnalitico:
     crear_carpeta_privada(carpeta)
     for viejo in carpeta.glob(f"{NOMBRE_ARCHIVO}.*"):
         viejo.unlink()
-    elegido = _elegir_plan(lector, lista, info["avisos"])
+    elegido = _plan_del_bloque(lector, info["avisos"]) or _elegir_plan(lector, lista, info["avisos"])
     if elegido is None:
         if any(c["tipo"] != "resource" and c["puntaje"] >= _PUNTAJE_SEGURO for c in lista):
             info["estado"] = "no_descargable"
         return info
     return _guardar_plan(carpeta, elegido, info)
+
+
+def _plan_del_bloque(lector: Lector, avisos: list[str]) -> _PlanElegido | None:
+    """The block's syllabus, if it has a «Resultados de aprendizaje» heading."""
+    try:
+        contenido = descargar_programa_bloque(lector)
+    except SesionExpirada:
+        raise
+    except Exception as exc:  # noqa: BLE001 - reported, never fatal: the modules are tried next
+        avisos.append(f"Bloque Documentos Académicos: no se pudo descargar el programa ({resumen_error(exc)})")
+        return None
+    if contenido is None:
+        return None
+    if not _tiene_titulo_ra(contenido, ".pdf"):
+        avisos.append("Bloque Documentos Académicos: el programa no tiene «Resultados de aprendizaje»")
+        return None
+    lector.registro("Plan analítico descargado del bloque «Documentos Académicos».")
+    candidato = {"cmid": None, "tipo": "bloque", "nombre": NOMBRE_BLOQUE, "seccion": None, "puntaje": 10}
+    return _PlanElegido(candidato, contenido, ".pdf", True)
 
 
 def _elegir_plan(lector: Lector, lista: list[dict[str, Any]], avisos: list[str]) -> _PlanElegido | None:

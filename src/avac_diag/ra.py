@@ -1,4 +1,8 @@
-"""Extract learning outcomes («Resultados de aprendizaje») from a syllabus."""
+"""Extract learning outcomes («Resultados de aprendizaje») from a syllabus.
+
+From a PDF syllabus it also extracts the units table («Contenidos»): unit,
+contents, the learning outcome of the unit and its achievement indicator.
+"""
 
 from __future__ import annotations
 
@@ -168,6 +172,78 @@ def extraer_ra(texto: str) -> dict:
     return {"seccion_encontrada": True, "ra": items, "texto": texto_seccion}
 
 
+# Column of the units table, by keywords of its header (normalized, without accents).
+_COLUMNAS_UNIDAD = (
+    ("logro", ("indicador", "logro")),
+    ("ra", ("resultado",)),
+    ("contenidos", ("contenido",)),
+    ("horas", ("hora",)),
+    ("unidad", ("unidad",)),
+)
+
+
+def _columnas(cabecera: list[str | None]) -> dict[str, int]:
+    columnas: dict[str, int] = {}
+    for i, celda in enumerate(cabecera):
+        texto = _normalizar(celda or "")
+        for clave, palabras in _COLUMNAS_UNIDAD:
+            if clave not in columnas and any(p in texto for p in palabras):
+                columnas[clave] = i
+                break
+    return columnas
+
+
+def _celda(fila: list[str | None], columnas: dict[str, int], clave: str) -> str:
+    i = columnas.get(clave)
+    valor = fila[i] if i is not None and i < len(fila) else None
+    return " ".join((valor or "").split())
+
+
+def _ra_de_unidad(texto: str, ra: list[dict]) -> str | None:
+    """Id of the learning outcome whose text matches the one written in the unit row."""
+    clave = _normalizar(" ".join(texto.split())).strip(" .")
+    for item in ra:
+        otro = _normalizar(" ".join(item["texto"].split())).strip(" .")
+        if clave and otro and (clave == otro or clave in otro or otro in clave):
+            return str(item["id"])
+    return None
+
+
+def extraer_unidades(ruta: Path, ra: list[dict] | None = None) -> list[dict]:
+    """Rows of the units table of a PDF syllabus; [] when there is none (or not a PDF)."""
+    if ruta.suffix.lower() != ".pdf":
+        return []
+    import pdfplumber
+
+    unidades: list[dict] = []
+    with pdfplumber.open(str(ruta)) as pdf:
+        for pagina in pdf.pages[:MAX_PAGINAS_PDF]:
+            for tabla in pagina.extract_tables() or []:
+                if not tabla:
+                    continue
+                columnas = _columnas(tabla[0])
+                if not {"unidad", "contenidos"} <= set(columnas):
+                    continue
+                for fila in tabla[1:]:
+                    nombre = _celda(fila, columnas, "unidad")
+                    if not nombre:
+                        continue
+                    i = columnas["contenidos"]
+                    contenidos = [" ".join(x.split()) for x in ((fila[i] or "") if i < len(fila) else "").splitlines()
+                                  if x.strip()]
+                    texto_ra = _celda(fila, columnas, "ra")
+                    horas = _celda(fila, columnas, "horas")
+                    unidades.append({
+                        "unidad": nombre,
+                        "contenidos": contenidos,
+                        "ra": _ra_de_unidad(texto_ra, ra or []),
+                        "ra_texto": texto_ra,
+                        "logro": _celda(fila, columnas, "logro"),
+                        "horas": int(horas) if horas.isdigit() else None,
+                    })
+    return unidades
+
+
 def extraer_desde_archivo(ruta: Path) -> dict:
     if not ruta.is_file():
         raise ErrorUsuario(f"No existe el archivo: {ruta}")
@@ -175,4 +251,8 @@ def extraer_desde_archivo(ruta: Path) -> dict:
     if not texto.strip():
         raise ErrorUsuario("No se pudo extraer texto del archivo (¿es un PDF escaneado?).")
     datos = extraer_ra(texto)
-    return limpiar({"version": 1, "fuente": ruta.name, **datos})
+    try:
+        unidades = extraer_unidades(ruta, datos["ra"])
+    except Exception:  # noqa: BLE001 - the units table is optional
+        unidades = []
+    return limpiar({"version": 1, "fuente": ruta.name, **datos, "unidades": unidades})

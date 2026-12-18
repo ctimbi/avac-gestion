@@ -27,7 +27,10 @@ alineamiento:
     y cada actividad calificable debe responder a un RA, con un tipo de actividad acorde al verbo del RA:
     analizar → caso con rúbrica; aplicar → informe; argumentar → ensayo; crear → proyecto con guía de evaluación;
     reflexionar → diario con guía. Los logros de la unidad se copian del programa, no se inventan.
-  salida: "Tabla «resultado de aprendizaje → actividades que lo evalúan → peso en el libro» y lista de problemas: RA sin actividad, actividades sin RA, pesos distintos del plan."
+    Si el programa trae la tabla de unidades (unidades: contenidos, RA e indicador de logro de cada unidad),
+    cada actividad calificable se valida contra la unidad a la que pertenece: su consigna trabaja los contenidos
+    de esa unidad, evidencia su indicador de logro y evalúa su RA.
+  salida: "Tabla «resultado de aprendizaje → actividades que lo evalúan → peso en el libro», tabla «actividad → unidad → RA → ¿alineada? → por qué» y lista de problemas: RA sin actividad, actividades sin RA, actividades que no corresponden a los contenidos o al logro de su unidad, pesos distintos del plan."
   referencia: "Áreas «Diseño del aula» (plan del aula) y «Libro de calificaciones y seguimiento» (revisión del aula)"
 
 criterios:
@@ -128,7 +131,7 @@ criterios:
   tipo: juicio
   donde: "Resumen de cada sección de unidad"
   que_comprobar: "Los logros usan verbos observables y corresponden a los resultados de aprendizaje del programa analítico"
-  pregunta: "¿Los logros de cada unidad usan verbos observables (analizar, aplicar, argumentar…) y corresponden a los RA del programa? Señale los que usan verbos no observables (conocer, entender, saber)."
+  pregunta: "¿Los logros de cada unidad usan verbos observables (analizar, aplicar, argumentar…) y corresponden a los RA del programa? Compárelos con el RA y el indicador de logro de cada unidad del programa (unidades de ra.json). Señale los que usan verbos no observables (conocer, entender, saber). Si las unidades del aula no escriben logros, el estado es no_cumple, no no_verificable."
   extracto: [secciones.nombre, secciones.resumen_texto]
 
 - id: S1-11

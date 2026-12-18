@@ -111,6 +111,10 @@ class ExtraccionRa:
             resultado = "Se encontró la sección, pero no se separaron los resultados. Revise «texto» en ra.json."
         else:
             resultado = "No se encontró la sección «Resultados de aprendizaje». El texto completo está en «texto»."
+        unidades = self.datos.get("unidades") or []
+        if unidades:
+            resultado += (f" Unidades del programa: {len(unidades)}, con contenidos, resultado de aprendizaje "
+                          "e indicador de logro de cada una.")
         return [*self.origen, resultado, f"Archivo: {self.destino}"]
 
 

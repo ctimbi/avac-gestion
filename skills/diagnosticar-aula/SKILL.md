@@ -72,10 +72,11 @@ Use como carpeta de trabajo `diagnostico-aula-<id>/` en el directorio actual.
 avac-diag leer <url-del-curso> --salida diagnostico-aula-<id>
 ```
 
+- Como `login`, ejecútelo **fuera del sandbox** (en Codex, pida permisos elevados) y espere a que termine en el mismo turno: necesita conectarse al AVAC y tarda unos minutos. Dentro del sandbox falla con «Sin conexión con el AVAC».
 - Si `leer` falla por sesión vencida, vuelva al paso 3.
 - Revise `avisos` en `aula.json`: son las páginas que no se pudieron leer, y se mencionan en el informe.
 
-`leer` también busca el **plan analítico** en el aula (un archivo con un nombre como «Plan analítico», «Programa analítico», «Sílabo» o «Syllabus»; o un archivo de la sección General que tenga «Resultados de aprendizaje») y lo guarda como `plan_analitico.<ext>`. Revise `plan_analitico.estado` en `aula.json`:
+`leer` también busca el **plan analítico**: primero en el bloque «Documentos Académicos» del aula (el enlace «Programa Analítico de la asignatura»); si el aula no tiene ese bloque, en un archivo con un nombre como «Plan analítico», «Programa analítico», «Sílabo» o «Syllabus»; o un archivo de la sección General que tenga «Resultados de aprendizaje») y lo guarda como `plan_analitico.<ext>`. Revise `plan_analitico.estado` en `aula.json`:
 
 | Estado | Qué hacer |
 |---|---|
@@ -88,6 +89,7 @@ Después de `ra`:
 - Si `ra.json` trae `ra: []` y un campo `texto`, identifique usted los RA en ese texto y anótelos como RA1, RA2…
 - Si aun así no hay RA, pida el plan analítico al docente como en la última fila de la tabla.
 - Sin RA, continúe y marque el alineamiento como `no_verificable`.
+- `ra.json` puede traer también `unidades`: por cada unidad del programa, sus `contenidos`, su RA (`ra`), su indicador de logro (`logro`) y sus horas. Úselas en el criterio S1-10 (logros de cada unidad) y en el alineamiento (paso 8). Si el aula no muestra logros pero el programa sí los tiene, en las recomendaciones proponga copiar el indicador de logro del programa, sin inventar otro.
 
 ### 5. Ofrecer criterios propios (opcional)
 
@@ -145,9 +147,17 @@ No reevalúe los criterios automáticos de `resultados`: ya están resueltos.
 Siga `alineamiento.descripcion` de `evaluacion.json`:
 
 - Construya la tabla **RA → actividades que lo evalúan → peso en el libro**. Use nombres de actividades y categorías del libro.
+- **Valide cada actividad calificable** (`alineamiento.actividades_calificables`) contra el programa. Si hay `alineamiento.unidades`:
+  1. Ubique la unidad de la actividad: la sección del aula en la que está o, si las actividades están juntas en otra sección, el tema de su nombre y su consigna.
+  2. Compare su consigna con los `contenidos` y el `logro` de esa unidad: ¿trabaja esos contenidos y pide una evidencia de ese logro?
+  3. Compare el tipo de actividad con el verbo del RA de la unidad.
+  4. Decida `alineada`: `si`, `parcial`, `no` o `no_verificable` (consigna vacía o sin unidad identificable), con un motivo de una frase.
+
+  Sin `unidades`, haga la misma validación directamente contra los RA.
 - Liste los problemas:
   - RA sin actividad;
   - actividades calificables sin RA;
+  - actividades que no trabajan los contenidos o el logro de su unidad;
   - tipo de actividad que no corresponde al verbo del RA;
   - pesos distintos del plan de evaluación.
 
@@ -166,9 +176,12 @@ En la carpeta de trabajo escriba dos archivos.
                   "nivel": "esencial", "tipo": "automatico|juicio", "estado": "", "evidencia": [""], "donde": "",
                   "que_comprobar": ""}],
   "desactivados": [{"id": "S4-07", "nombre": ""}],
-  "alineamiento": {"fuente_ra": "aula: <nombre del recurso> | archivo del docente | sin RA",
+  "alineamiento": {"fuente_ra": "aula: <nombre del recurso o del bloque> | archivo del docente | sin RA",
                    "ra": [{"id": "RA1", "texto": ""}],
+                   "unidades": [{"unidad": "", "ra": "RA1", "logro": "", "contenidos": [""]}],
                    "matriz": [{"ra": "RA1", "actividades": [""], "peso": ""}],
+                   "actividades": [{"actividad": "", "unidad": "", "ra": "RA1",
+                                    "alineada": "si|parcial|no|no_verificable", "motivo": ""}],
                    "problemas": [""]},
   "avisos": [""]
 }
@@ -178,9 +191,10 @@ En la carpeta de trabajo escriba dos archivos.
 
 1. **Resumen.** Cuántos criterios cumple, cuántos parcialmente, cuántos no cumple y cuántos no se pudieron verificar, separando los esenciales de los recomendados (y diciendo cuántos son criterios propios del docente). Después, los 3 a 5 hallazgos más importantes, en lenguaje claro.
 2. **Resultados por área.** Una tabla por área (`area_nombre`, por ejemplo «Diseño del aula») con las columnas Criterio | Nivel | Estado | Evidencia. Use ✅ cumple, 🟡 parcial, ❌ no cumple, ➖ no aplica y ❔ no verificable.
+   - La celda de evidencia es corta: una o dos frases. Si la evidencia es una lista de elementos, escriba el conteo y como máximo tres ejemplos, por ejemplo: `0 de 37 elementos tienen condición de finalización; por ejemplo, «Avisos», «Diapositivas - Kubernetes» y «Examen Remedial».` La lista completa ya queda en `diagnostico.json`.
    - Si hay criterios propios, van en su propio bloque, «Criterios propios del docente», con la misma tabla; marque cada uno como «criterio propio».
    - Si el docente desactivó criterios, una línea breve: «No se usaron por decisión del docente: S2-05 (nombre), S4-07 (nombre).»
-3. **Alineamiento con los resultados de aprendizaje.** De dónde salieron los RA (el documento del aula o el archivo que entregó el docente), la tabla y la lista de problemas.
+3. **Alineamiento con los resultados de aprendizaje.** De dónde salieron los RA (el bloque «Documentos Académicos», otro documento del aula o el archivo que entregó el docente), la tabla RA → actividades → peso, la tabla **Actividad | Unidad | RA | ¿Alineada? | Por qué** (✅ sí, 🟡 parcial, ❌ no, ❔ no verificable) y la lista de problemas.
 4. **Lo que no se pudo revisar.** Los avisos y los criterios `no_verificable` (automáticos o de juicio): no se pudieron comprobar automáticamente; para cada uno, diga dónde revisarlo a mano (`donde`) y qué mirar (`que_comprobar`).
 5. **Privacidad.** Una línea: «Este diagnóstico se hizo con la configuración del aula; no se leyeron datos de estudiantes.»
 

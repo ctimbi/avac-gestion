@@ -12,6 +12,11 @@ from avac_diag import moodle_selectores as sel
 
 _SESSKEY = re.compile(r'"sesskey"\s*:\s*"([^"]+)"')
 _CONTEXTID = re.compile(r'"contextid"\s*:\s*(\d+)')
+# «Documentos Académicos» block: amd.init("<course shortname>", "<signed-in user e-mail>").
+_DOCS_ACADEMICOS = re.compile(
+    r"block_academicdocs/academicdocs['\"]\]\s*,\s*function\s*\(amd\)\s*\{\s*amd\.init\(\s*"
+    r'"((?:[^"\\]|\\.)*)"\s*,\s*"((?:[^"\\]|\\.)*)"'
+)
 
 # Form fields that are never copied (tokens, draft areas, form internals).
 _CAMPOS_EXCLUIDOS = re.compile(
@@ -80,6 +85,15 @@ def id_de_enlace(nodo: Tag | None) -> int | None:
 def sesskey(html: str) -> str | None:
     m = _SESSKEY.search(html)
     return m.group(1) if m else None
+
+
+def docs_academicos(html: str) -> tuple[str, str] | None:
+    """(shortname, e-mail) that the «Documentos Académicos» block of the course page sends, or None."""
+    m = _DOCS_ACADEMICOS.search(html)
+    if not m:
+        return None
+    nombre_corto, correo = (g.replace("\\/", "/") for g in m.groups())
+    return (nombre_corto, correo) if nombre_corto and correo else None
 
 
 def contexto_id(html: str) -> int | None:

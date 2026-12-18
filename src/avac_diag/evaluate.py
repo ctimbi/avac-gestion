@@ -246,6 +246,8 @@ def _alineamiento(aula: Aula, criterios: Criterios, ra: dict[str, Any] | None) -
         "ra": _lista_ra(ra),
         "ra_fuente": (ra or {}).get("fuente"),
         "ra_texto": ra.get("texto") if ra and not ra.get("ra") else None,
+        # Units table of the syllabus: contents, learning outcome and achievement indicator of each unit.
+        "unidades": (ra or {}).get("unidades") or [],
         "actividades_calificables": actividades_calificables(aula),
     }
 
